@@ -168,19 +168,6 @@ export default function OptionListPage() {
     toast.success('过滤条件已重置');
   }, []);
 
-  // 组件挂载时加载数据 - 使用ref避免严格模式下重复执行
-  const hasInitialized = useRef(false);
-  
-  useEffect(() => {
-    if (!hasInitialized.current && optionData.length === 0) {
-      hasInitialized.current = true;
-      console.log('🎯 OptionListPage: 组件挂载，数据为空，开始加载');
-      loadOptionData();
-    } else if (optionData.length > 0) {
-      console.log('🎯 OptionListPage: 组件挂载，数据已存在，跳过加载');
-    }
-  }, [loadOptionData, optionData.length]);
-
   // 清理错误状态
   useEffect(() => {
     if (error) {

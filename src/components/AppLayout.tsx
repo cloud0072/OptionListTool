@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   AppBar,
   Toolbar,
@@ -15,6 +15,9 @@ import {
   CssBaseline,
 } from '@mui/material';
 import { TrendingUp, List, AccountBalance } from '@mui/icons-material';
+import toast from 'react-hot-toast';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { fetchOptionData, clearError } from '@/store/slices/optionDataSlice';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -41,12 +44,14 @@ const theme = createTheme({
 });
 
 export default function AppLayout({ children }: AppLayoutProps) {
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
+  const dispatch = useAppDispatch();
+  const { data: optionData, loading, error, lastUpdateTime } = useAppSelector(state => state.optionData);
 
   const menuItems = [
     {
-      path: '/',
+      path: '/list',
       label: '合约列表',
       icon: <List sx={{ mr: 1 }} />,
     },
@@ -58,8 +63,34 @@ export default function AppLayout({ children }: AppLayoutProps) {
   ];
 
   const handleNavigation = (path: string) => {
-    navigate(path);
+    router.push(path);
   };
+
+  // 加载期权数据
+  const loadOptionData = useCallback(() => {
+    console.log('🎯 OptionListPage: 开始加载期权数据');
+    dispatch(fetchOptionData()).then((result) => {
+      if (fetchOptionData.fulfilled.match(result)) {
+        toast.success(`成功加载 ${result.payload.length} 条期权数据！`);
+      } else if (fetchOptionData.rejected.match(result)) {
+        toast.error(result.error.message || '数据加载失败');
+      }
+    });
+  }, [dispatch]);
+
+  // 组件挂载时加载数据 - 使用ref避免严格模式下重复执行
+  const hasInitialized = useRef(false);
+  
+  useEffect(() => {
+    if (!hasInitialized.current && optionData.length === 0) {
+      hasInitialized.current = true;
+      console.log('🎯 OptionListPage: 组件挂载，数据为空，开始加载');
+      loadOptionData();
+    } else if (optionData.length > 0) {
+      console.log('🎯 OptionListPage: 组件挂载，数据已存在，跳过加载');
+    }
+  }, [loadOptionData, optionData.length]);
+
 
   return (
     <ThemeProvider theme={theme}>
@@ -82,7 +113,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                   onClick={() => handleNavigation(item.path)}
                   startIcon={item.icon}
                   sx={{
-                    backgroundColor: location.pathname === item.path ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+                    backgroundColor: pathname === item.path ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
                     '&:hover': {
                       backgroundColor: 'rgba(255, 255, 255, 0.2)',
                     },

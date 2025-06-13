@@ -11,7 +11,14 @@ export const fetchOptionData = createAsyncThunk(
     console.log(`✅ Redux: 获取到 ${rawData.length} 条原始数据`);
     const formattedData = formatOptionData(rawData);
     console.log(`✅ Redux: 格式化完成，处理了 ${formattedData.length} 条数据`);
-    return formattedData;
+    
+    // 按合约代码排序
+    const sortedData = formattedData.sort((a, b) => {
+      return a.f12.localeCompare(b.f12);
+    });
+    console.log(`✅ Redux: 按合约代码排序完成`);
+    
+    return sortedData;
   }
 );
 

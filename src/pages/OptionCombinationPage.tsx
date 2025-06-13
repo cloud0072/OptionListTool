@@ -195,14 +195,12 @@ export default function OptionCombinationPage() {
       },
       label: {
         show: true,
-        position: 'left',
+        position: 'end',
         formatter: `价格: ${point.price.toFixed(3)}\n损益: ${point.profit.toFixed(2)}`,
         fontSize: 12,
         fontWeight: 'bold',
         color: '#000',
         backgroundColor: 'rgba(255, 255, 255, 0.8)',
-        padding: [0, 0],
-        borderRadius: 4
       }
     }));
 

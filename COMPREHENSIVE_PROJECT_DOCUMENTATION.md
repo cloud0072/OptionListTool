@@ -346,23 +346,29 @@ OptionCursor/
 - **改进**：专业UI组件库，现代化设计
 - **功能**：标签页导航，合约组合页面框架
 
-#### v2.2.0 - Router + Redux升级 (当前版本)
-- **技术栈**：Next.js 14 + React Router + Redux Toolkit + Material-UI + ECharts (原生)
-- **改进**：真正的页面路由，全局状态管理，期权组合分析
+#### v2.2.0 - Next.js App Router升级 (当前版本)
+- **技术栈**：Next.js 14 App Router + Redux Toolkit + Material-UI + ECharts (原生)
+- **改进**：使用Next.js原生路由，全局状态管理，期权组合分析
 - **功能**：完整的期权分析系统
-- **重构**：使用原生 ECharts 替代 echarts-for-react，提升性能和控制力
+- **重构**：
+  - 使用原生 ECharts 替代 echarts-for-react，提升性能和控制力
+  - 移除 React Router，使用 Next.js App Router
+  - 优化路由结构和数据排序
 
 ### 7.2 主要升级内容
 
 #### 7.2.1 路由系统升级
-- 从标签页导航升级为React Router页面路由
+- 从React Router升级为Next.js App Router
 - 支持浏览器前进后退和直接URL访问
+- 解决页面刷新404问题
+- 路由结构优化：/ → /list，/combination 保持不变
 - 导航栏当前页面高亮显示
 
-#### 7.2.2 状态管理引入
+#### 7.2.2 状态管理优化
 - 使用Redux Toolkit管理全局状态
 - 期权数据在页面间共享，避免重复加载
 - 完整的异步数据处理和错误管理
+- 数据获取时按合约代码自动排序
 
 #### 7.2.3 期权组合功能
 - 集成原生ECharts图表库，替代echarts-for-react
@@ -396,7 +402,8 @@ yarn dev
 
 #### 8.1.2 访问应用
 - **开发服务器**：http://localhost:3000
-- **合约列表**：http://localhost:3000/ (默认页面)
+- **首页**：http://localhost:3000/ (自动跳转到合约列表)
+- **合约列表**：http://localhost:3000/list
 - **合约组合**：http://localhost:3000/combination
 
 ### 8.2 功能使用
