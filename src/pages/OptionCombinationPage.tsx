@@ -514,12 +514,12 @@ export default function OptionCombinationPage() {
   }
 
   return (
-    <Container maxWidth={false} sx={{ py: 2, height: 'calc(100vh - 80px)', overflow: 'hidden' }}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, height: '100%' }}>
-        {/* 顶部区域：损益图表和筛选器 */}
-        <Box sx={{ display: 'flex', gap: 2, height: '60%' }}>
+    <Container maxWidth={false} sx={{ py: 2, height: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, height: '100%', minHeight: 0 }}>
+        {/* 顶部区域：损益图表和合约操作区 */}
+        <Box sx={{ display: 'flex', gap: 2, height: '60%', minHeight: '400px' }}>
           {/* 左侧：损益图表区域 (70%) */}
-          <Paper elevation={2} sx={{ flex: '0 0 70%', p: 2, display: 'flex', flexDirection: 'column' }}>
+          <Paper elevation={2} sx={{ flex: '0 0 70%', p: 2, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
               <AccountBalance color="primary" />
               <Typography variant="h5" component="h1" fontWeight={600}>
@@ -540,15 +540,20 @@ export default function OptionCombinationPage() {
             </Box>
           </Paper>
 
-          {/* 右侧：筛选和添加区域 (30%) */}
-          <Box sx={{ flex: '0 0 30%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {/* 合约筛选区 */}
-            <Paper elevation={2} sx={{ p: 1.5 }}>
-              <Typography variant="h6" gutterBottom sx={{ mb: 1 }}>
-                合约筛选
-              </Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                <FormControl fullWidth size="small">
+          {/* 右侧：合约筛选与添加区域 (30%) */}
+          <Paper elevation={2} sx={{ flex: '0 0 30%', p: 1.5, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+            <Typography variant="h6" gutterBottom sx={{ mb: 1.5, fontSize: '1.1rem' }}>
+              合约筛选与添加
+            </Typography>
+            
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0 }}>
+              {/* 筛选条件区域 - PC优化布局 */}
+              <Box sx={{ 
+                display: 'grid', 
+                gap: 1.5,
+                '& .MuiFormControl-root': { minWidth: 0 }
+              }}>
+                <FormControl size="small">
                   <InputLabel>标的代码</InputLabel>
                   <Select
                     value={filters.underlying}
@@ -558,68 +563,96 @@ export default function OptionCombinationPage() {
                     <MenuItem value="">全部标的</MenuItem>
                     {underlyings.map(underlying => (
                       <MenuItem key={underlying.code} value={underlying.code}>
-                        {underlying.code} - {underlying.name}
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                            {underlying.code}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {underlying.name}
+                          </Typography>
+                        </Box>
                       </MenuItem>
                     ))}
                   </Select>
                 </FormControl>
-                
-                <FormControl fullWidth size="small">
-                  <InputLabel>期权类型</InputLabel>
-                  <Select
-                    value={filters.optionType}
-                    label="期权类型"
-                    onChange={(e) => setFilters(prev => ({ ...prev, optionType: e.target.value }))}
-                  >
-                    <MenuItem value="all">全部</MenuItem>
-                    <MenuItem value="call">认购期权</MenuItem>
-                    <MenuItem value="put">认沽期权</MenuItem>
-                  </Select>
-                </FormControl>
-                
-                <FormControl fullWidth size="small">
-                  <InputLabel>到期月份</InputLabel>
-                  <Select
-                    value={filters.expiryMonth}
-                    label="到期月份"
-                    onChange={(e) => setFilters(prev => ({ ...prev, expiryMonth: e.target.value }))}
-                  >
-                    <MenuItem value="">全部月份</MenuItem>
-                    {expiryMonths.map(month => (
-                      <MenuItem key={month} value={month}>{month}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Box>
-            </Paper>
 
-            {/* 添加合约区 */}
-            <Paper elevation={2} sx={{ p: 1.5, flex: 1 }}>
-              <Typography variant="h6" gutterBottom sx={{ mb: 1 }}>
-                添加合约
-              </Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                <FormControl fullWidth size="small">
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, alignItems: 'center' }}>
+                  <FormControl size="small">
+                    <InputLabel>期权类型</InputLabel>
+                    <Select
+                      value={filters.optionType}
+                      label="期权类型"
+                      onChange={(e) => setFilters(prev => ({ ...prev, optionType: e.target.value }))}
+                    >
+                      <MenuItem value="all">全部类型</MenuItem>
+                      <MenuItem value="call">
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <TrendingUp sx={{ fontSize: 16, color: 'error.main' }} />
+                          认购期权
+                        </Box>
+                      </MenuItem>
+                      <MenuItem value="put">
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <TrendingDown sx={{ fontSize: 16, color: 'success.main' }} />
+                          认沽期权
+                        </Box>
+                      </MenuItem>
+                    </Select>
+                  </FormControl>
+                  
+                  <FormControl size="small">
+                    <InputLabel>到期月份</InputLabel>
+                    <Select
+                      value={filters.expiryMonth}
+                      label="到期月份"
+                      onChange={(e) => setFilters(prev => ({ ...prev, expiryMonth: e.target.value }))}
+                    >
+                      <MenuItem value="">全部月份</MenuItem>
+                      {expiryMonths.map(month => (
+                        <MenuItem key={month} value={month}>{month}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Box>
+              </Box>
+
+              {/* 分隔线 */}
+              <Box sx={{ 
+                height: '1px', 
+                backgroundColor: 'divider', 
+                my: 1 
+              }} />
+
+              {/* 添加合约区域 - PC优化布局 */}
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1, minHeight: 0 }}>
+                <FormControl size="small">
                   <InputLabel>选择合约</InputLabel>
                   <Select
                     value={addForm.selectedOption}
                     label="选择合约"
                     onChange={(e) => setAddForm(prev => ({ ...prev, selectedOption: e.target.value }))}
+                    MenuProps={{
+                      PaperProps: {
+                        style: {
+                          maxHeight: 300,
+                        },
+                      },
+                    }}
                   >
                     {filteredOptions.map(option => (
-                      <MenuItem key={option.f12} value={option.f12}>
+                      <MenuItem key={option.f12} value={option.f12} sx={{ py: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
                           {isCallOption(option.f14) ? (
-                            <TrendingUp sx={{ fontSize: 16, color: 'error.main' }} />
+                            <TrendingUp sx={{ fontSize: 18, color: 'error.main' }} />
                           ) : (
-                            <TrendingDown sx={{ fontSize: 16, color: 'success.main' }} />
+                            <TrendingDown sx={{ fontSize: 18, color: 'success.main' }} />
                           )}
-                          <Box sx={{ flex: 1 }}>
-                            <Typography variant="body2" noWrap>
+                          <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <Typography variant="body2" noWrap sx={{ fontWeight: 'bold' }}>
                               {option.f14}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              价格: {formatNumber(option.f2, 4)} | 行权价: {formatNumber(option.f161 / 1000, 3)}
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                              价格: {formatNumber(option.f2, 0)} | 行权价: {formatNumber(option.f161 / 1000, 3)}
                             </Typography>
                           </Box>
                         </Box>
@@ -628,56 +661,77 @@ export default function OptionCombinationPage() {
                   </Select>
                 </FormControl>
                 
-                <FormControl fullWidth size="small">
-                  <InputLabel>买入/卖出</InputLabel>
-                  <Select
-                    value={addForm.direction}
-                    label="买入/卖出"
-                    onChange={(e) => setAddForm(prev => ({ ...prev, direction: e.target.value }))}
-                  >
-                    <MenuItem value="buy">买入开仓</MenuItem>
-                    <MenuItem value="sell">卖出开仓</MenuItem>
-                  </Select>
-                </FormControl>
-                
-                <Box sx={{ display: 'flex', gap: 1 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 80px 1fr', gap: 1.5, alignItems: 'end' }}>
+                  <FormControl size="small">
+                    <InputLabel>买入/卖出</InputLabel>
+                    <Select
+                      value={addForm.direction}
+                      label="买入/卖出"
+                      onChange={(e) => setAddForm(prev => ({ ...prev, direction: e.target.value }))}
+                    >
+                      <MenuItem value="buy">
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          买入开仓
+                        </Box>
+                      </MenuItem>
+                      <MenuItem value="sell">
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          卖出开仓
+                        </Box>
+                      </MenuItem>
+                    </Select>
+                  </FormControl>
+                  
                   <TextField
                     size="small"
                     label="数量"
                     type="number"
                     value={addForm.quantity}
                     onChange={(e) => setAddForm(prev => ({ ...prev, quantity: parseInt(e.target.value) || 1 }))}
-                    sx={{ flex: 1 }}
-                    inputProps={{ min: 1 }}
+                    inputProps={{ min: 1, max: 999 }}
                   />
+                  
                   <TextField
                     size="small"
-                    label="权利金"
+                    label="自定义权利金"
                     type="number"
                     value={addForm.premium}
                     onChange={(e) => setAddForm(prev => ({ ...prev, premium: parseFloat(e.target.value) || 0 }))}
-                    sx={{ flex: 1 }}
-                    helperText="留空使用当前价"
+                    placeholder="留空使用当前价"
                   />
                 </Box>
                 
                 <Button
                   fullWidth
                   variant="contained"
+                  size="medium"
                   startIcon={<AddIcon />}
                   onClick={handleAddPosition}
                   disabled={!addForm.selectedOption}
+                  sx={{ 
+                    mt: 1,
+                    py: 1,
+                    fontWeight: 'bold'
+                  }}
                 >
                   添加到组合
                 </Button>
               </Box>
-            </Paper>
-          </Box>
+            </Box>
+          </Paper>
         </Box>
 
         {/* 底部区域：当前组合列表 (横穿整个底部) */}
-        <Paper elevation={2} sx={{ flex: 1, p: 2, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Paper elevation={2} sx={{ 
+          flex: 1, 
+          p: 2, 
+          display: 'flex', 
+          flexDirection: 'column', 
+          minHeight: '300px',
+          maxHeight: '40%',
+          overflow: 'hidden'
+        }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexShrink: 0 }}>
             <Typography variant="h6">
               当前组合 ({positions.length})
             </Typography>
@@ -716,123 +770,133 @@ export default function OptionCombinationPage() {
           </Box>
           
           {positions.length === 0 ? (
-            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
-              暂无合约，请添加期权合约构建组合
-            </Typography>
+            <Box sx={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              flex: 1,
+              minHeight: '200px'
+            }}>
+              <Typography variant="body2" color="text.secondary">
+                暂无合约，请添加期权合约构建组合
+              </Typography>
+            </Box>
           ) : (
-            <TableContainer sx={{ flex: 1, minHeight: 0 }}>
-              <Table size="small" stickyHeader>
-                <TableHead>
-                  <TableRow>
-                                <TableCell>合约</TableCell>
-            <TableCell align="right">数量</TableCell>
-            <TableCell align="right">标的价格</TableCell>
-            <TableCell align="right">合约价格</TableCell>
-            <TableCell align="right">合约价值</TableCell>
-            <TableCell align="right">到期天数</TableCell>
-            <TableCell align="right">时间价值</TableCell>
-            <TableCell align="right">Delta</TableCell>
-            <TableCell align="right">Gamma</TableCell>
-            <TableCell align="center">操作</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {positions.map((position) => (
-                    <TableRow key={position.id}>
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          {isCallOption(position.option.f14) ? (
-                            <TrendingUp sx={{ fontSize: 14, color: 'error.main' }} />
-                          ) : (
-                            <TrendingDown sx={{ fontSize: 14, color: 'success.main' }} />
-                          )}
-                          <Box>
-                            <Typography variant="body2" noWrap>
-                              {position.option.f12}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {formatNumber(position.option.f161 / 1000, 3)}
-                            </Typography>
+            <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <TableContainer sx={{ height: '100%', overflow: 'auto' }}>
+                <Table size="small" stickyHeader>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>合约</TableCell>
+                      <TableCell align="right">数量</TableCell>
+                      <TableCell align="right">标的价格</TableCell>
+                      <TableCell align="right">合约价格</TableCell>
+                      <TableCell align="right">合约价值</TableCell>
+                      <TableCell align="right">到期天数</TableCell>
+                      <TableCell align="right">时间价值</TableCell>
+                      <TableCell align="right">Delta</TableCell>
+                      <TableCell align="right">Gamma</TableCell>
+                      <TableCell align="center">操作</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {positions.map((position) => (
+                      <TableRow key={position.id}>
+                        <TableCell>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            {isCallOption(position.option.f14) ? (
+                              <TrendingUp sx={{ fontSize: 14, color: 'error.main' }} />
+                            ) : (
+                              <TrendingDown sx={{ fontSize: 14, color: 'success.main' }} />
+                            )}
+                            <Box>
+                              <Typography variant="body2" noWrap>
+                                {position.option.f12}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {formatNumber(position.option.f161 / 1000, 3)}
+                              </Typography>
+                            </Box>
                           </Box>
-                        </Box>
-                      </TableCell>
-                      <TableCell align="right">
-                        <Chip
-                          label={`${position.quantity > 0 ? '买入' : '卖出'} ${Math.abs(position.quantity)}`}
-                          size="small"
-                          color={position.quantity > 0 ? 'success' : 'error'}
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        {formatNumber(position.option.f334 / 1000, 3)}
-                      </TableCell>
-                      <TableCell align="right">
-                        {formatNumber(position.premium, 4)}
-                      </TableCell>
-                      <TableCell align="right">
-                        <Typography 
-                          variant="body2" 
-                          sx={{ 
-                            fontWeight: 'bold',
-                            color: (position.premium * position.quantity) >= 0 ? '#4caf50' : '#f44336'
-                          }}
-                        >
-                          {formatNumber(position.premium * position.quantity, 2)}
-                        </Typography>
-                      </TableCell>
-                      <TableCell align="right">
-                        {calculateDaysToExpiry(position.option.f301)}
-                      </TableCell>
-                      <TableCell align="right">
-                        {formatNumber(position.option.f298, 4)}
-                      </TableCell>
-                      <TableCell align="right">
-                        {formatNumber(position.option.f325 / 10000, 4)}
-                      </TableCell>
-                      <TableCell align="right">
-                        {formatNumber(position.option.f326 / 10000, 4)}
-                      </TableCell>
-                      <TableCell align="center">
-                        <IconButton
-                          size="small"
-                          color="error"
-                          onClick={() => handleRemovePosition(position.id)}
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {/* 合计行 */}
-                  {combinationSummary && (
-                    <TableRow sx={{ backgroundColor: '#f5f5f5', fontWeight: 'bold' }}>
-                      <TableCell sx={{ fontWeight: 'bold' }}>合计</TableCell>
-                      <TableCell align="right">-</TableCell>
-                      <TableCell align="right">-</TableCell>
-                      <TableCell align="right">-</TableCell>
-                      <TableCell align="right" sx={{ 
-                        fontWeight: 'bold',
-                        color: combinationSummary.totalContractValue >= 0 ? '#4caf50' : '#f44336'
-                      }}>
-                        {formatNumber(combinationSummary.totalContractValue, 2)}
-                      </TableCell>
-                      <TableCell align="right">-</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                        {formatNumber(combinationSummary.totalTimeValue, 2)}
-                      </TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                        {formatNumber(combinationSummary.totalDelta, 4)}
-                      </TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 'bold' }}>
-                        {formatNumber(combinationSummary.totalGamma, 4)}
-                      </TableCell>
-                      <TableCell align="center">-</TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Chip
+                            label={`${position.quantity > 0 ? '买入' : '卖出'} ${Math.abs(position.quantity)}`}
+                            size="small"
+                            color={position.quantity > 0 ? 'success' : 'error'}
+                            variant="outlined"
+                          />
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(position.option.f334 / 1000, 3)}
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(position.premium, 4)}
+                        </TableCell>
+                        <TableCell align="right">
+                          <Typography 
+                            variant="body2" 
+                            sx={{ 
+                              fontWeight: 'bold',
+                              color: (position.premium * position.quantity) >= 0 ? '#4caf50' : '#f44336'
+                            }}
+                          >
+                            {formatNumber(position.premium * position.quantity, 2)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          {calculateDaysToExpiry(position.option.f301)}
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(position.option.f298, 4)}
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(position.option.f325 / 10000, 4)}
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(position.option.f326 / 10000, 4)}
+                        </TableCell>
+                        <TableCell align="center">
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={() => handleRemovePosition(position.id)}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {/* 合计行 */}
+                    {combinationSummary && (
+                      <TableRow sx={{ backgroundColor: '#f5f5f5', fontWeight: 'bold' }}>
+                        <TableCell sx={{ fontWeight: 'bold' }}>合计</TableCell>
+                        <TableCell align="right">-</TableCell>
+                        <TableCell align="right">-</TableCell>
+                        <TableCell align="right">-</TableCell>
+                        <TableCell align="right" sx={{ 
+                          fontWeight: 'bold',
+                          color: combinationSummary.totalContractValue >= 0 ? '#4caf50' : '#f44336'
+                        }}>
+                          {formatNumber(combinationSummary.totalContractValue, 2)}
+                        </TableCell>
+                        <TableCell align="right">-</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 'bold' }}>
+                          {formatNumber(combinationSummary.totalTimeValue, 2)}
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 'bold' }}>
+                          {formatNumber(combinationSummary.totalDelta, 4)}
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 'bold' }}>
+                          {formatNumber(combinationSummary.totalGamma, 4)}
+                        </TableCell>
+                        <TableCell align="center">-</TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Box>
           )}
         </Paper>
       </Box>
