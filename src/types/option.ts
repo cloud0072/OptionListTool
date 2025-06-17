@@ -11,7 +11,7 @@ export interface OptionData {
   f298: number;        // 时间价值
   f299: number;        // 内在价值
   f300: number;        // 理论价格
-  f301: string;        // 到期时间
+  f301: string | number;        // 到期时间
   f303: number;        // 杠杆比率
   f325: number;        // Delta
   f326: number;        // Gamma

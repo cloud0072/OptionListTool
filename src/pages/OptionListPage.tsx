@@ -393,7 +393,7 @@ export default function OptionListPage() {
                       {formatPercent(option.f250 / 100, 2)}
                     </TableCell>
                     <TableCell align="right" sx={{ color: getPriceChangeColor(option.f335), fontWeight: 500 }}>
-                      {formatNumber(option.f334 / 1000, 3)}
+                                              {formatNumber(option.f334 / 1000, 3)}
                     </TableCell>
                     <TableCell align="right">{option.f301}</TableCell>
                   </TableRow>
