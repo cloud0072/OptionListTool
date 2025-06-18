@@ -19,6 +19,8 @@ export interface SavedVolatilityCombination {
   id: string;                    // 收藏ID（时间戳）
   name: string;                  // 收藏名称
   timestamp: number;             // 保存时间
+  riskFreeRate: number;          // 无风险利率
+  underlyingPrice: number;       // 标的价格
   options: {
     underlyingCode: string;      // 标的代码
     strikePrice: number;         // 行权价
@@ -178,10 +180,12 @@ export function isLocalStorageSupported(): boolean {
 /**
  * 保存波动计算预设组合到本地存储
  * @param options 当前预设组合
+ * @param riskFreeRate 无风险利率
+ * @param underlyingPrice 标的价格
  * @param name 收藏名称
  * @returns 保存的组合ID
  */
-export function saveVolatilityCombination(options: any[], name?: string): string {
+export function saveVolatilityCombination(options: any[], riskFreeRate: number, underlyingPrice: number, name?: string): string {
   try {
     const timestamp = Date.now();
     const id = timestamp.toString();
@@ -201,6 +205,8 @@ export function saveVolatilityCombination(options: any[], name?: string): string
       id,
       name: name || defaultName,
       timestamp,
+      riskFreeRate,
+      underlyingPrice,
       options: options.map(opt => ({
         underlyingCode: opt.underlyingCode,
         strikePrice: opt.strikePrice,

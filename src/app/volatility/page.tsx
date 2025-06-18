@@ -234,7 +234,7 @@ export default function VolatilityPage() {
     }
 
     try {
-      const id = saveVolatilityCombination(presetOptions);
+      const id = saveVolatilityCombination(presetOptions, riskFreeRate, underlyingPrice);
       loadSavedCombinations();
       alert('组合已收藏');
     } catch (error) {
@@ -247,16 +247,20 @@ export default function VolatilityPage() {
     // 清空当前预设组合
     setPresetOptions([]);
 
+    // 恢复保存的无风险利率和标的价格
+    setRiskFreeRate(savedCombo.riskFreeRate);
+    setUnderlyingPrice(savedCombo.underlyingPrice);
+
     // 根据保存的配置重建预设组合
     const newPresetOptions: PresetOption[] = [];
 
     savedCombo.options.forEach(savedOpt => {
-      // 计算期权价格和希腊字母
+      // 使用保存的无风险利率和标的价格计算期权价格和希腊字母
       const result = calculateOption({
-        underlyingPrice: savedOpt.strikePrice, // 使用行权价作为初始标的价格
+        underlyingPrice: savedCombo.underlyingPrice, // 使用保存的标的价格
         strikePrice: savedOpt.strikePrice,
         timeToExpiry: savedOpt.timeToExpiry,
-        riskFreeRate: riskFreeRate,
+        riskFreeRate: savedCombo.riskFreeRate, // 使用保存的无风险利率
         volatility: savedOpt.volatility,
         optionType: savedOpt.optionType
       });
@@ -280,7 +284,7 @@ export default function VolatilityPage() {
     
     alert(`已恢复组合"${savedCombo.name}"，共${newPresetOptions.length}个合约`);
     setShowSavedDialog(false);
-  }, [riskFreeRate]);
+  }, []);
 
   // 删除收藏的组合
   const handleDeleteSavedCombination = React.useCallback((id: string) => {
@@ -676,7 +680,16 @@ export default function VolatilityPage() {
                 startIcon={<VisibilityIcon />}
                 onClick={() => setShowSavedDialog(true)}
               >
-                查看
+                导入
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                color="error"
+                onClick={() => setPresetOptions([])}
+                disabled={presetOptions.length === 0}
+              >
+                清空组合
               </Button>
             </Box>
           </Box>
@@ -692,6 +705,7 @@ export default function VolatilityPage() {
                     <TableCell>标的代码</TableCell>
                     <TableCell align="center">期权类型</TableCell>
                     <TableCell align="right">行权价</TableCell>
+                    <TableCell align="right">标的价格</TableCell>
                     <TableCell align="right">合约价格</TableCell>
                     <TableCell align="right">隐含波动率</TableCell>
                     <TableCell align="right">到期天数</TableCell>
@@ -721,6 +735,9 @@ export default function VolatilityPage() {
                         </TableCell>
                         <TableCell align="right">
                           {formatNumber(option.strikePrice, 3)}
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(underlyingPrice, 3)}
                         </TableCell>
                         <TableCell align="right">
                           {option.result ? formatNumber(option.result.price, 4) : '-'}
@@ -774,6 +791,7 @@ export default function VolatilityPage() {
                     }}>
                       <TableCell>合计</TableCell>
                       <TableCell align="center">-</TableCell>
+                      <TableCell align="right">-</TableCell>
                       <TableCell align="right">-</TableCell>
                       <TableCell align="right">-</TableCell>
                       <TableCell align="right">-</TableCell>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import {
   AppBar,
@@ -10,11 +10,12 @@ import {
   Button,
   Container,
   Menu,
+  MenuItem,
   ThemeProvider,
   createTheme,
   CssBaseline,
 } from '@mui/material';
-import { TrendingUp, List, AccountBalance, ShowChart } from '@mui/icons-material';
+import { TrendingUp, List, AccountBalance, ShowChart, Menu as MenuIcon } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchOptionData, clearError } from '@/store/slices/optionDataSlice';
@@ -48,6 +49,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const pathname = usePathname();
   const dispatch = useAppDispatch();
   const { data: optionData, loading, error, lastUpdateTime } = useAppSelector(state => state.optionData);
+  
+  // 菜单状态
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
 
   const menuItems = [
     {
@@ -69,6 +74,15 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
   const handleNavigation = (path: string) => {
     router.push(path);
+    setAnchorEl(null); // 关闭菜单
+  };
+
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
   };
 
   // 加载期权数据
@@ -110,25 +124,47 @@ export default function AppLayout({ children }: AppLayoutProps) {
             </Typography>
             
             {/* 导航菜单 */}
-            <Box sx={{ display: 'flex', gap: 1, flexGrow: 1 }}>
-              {menuItems.map((item) => (
-                <Button
-                  key={item.path}
-                  color="inherit"
-                  onClick={() => handleNavigation(item.path)}
-                  startIcon={item.icon}
-                  sx={{
-                    backgroundColor: pathname === item.path ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
-                    '&:hover': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                    },
-                    textTransform: 'none',
-                    fontSize: '0.95rem',
-                  }}
-                >
-                  {item.label}
-                </Button>
-              ))}
+            <Box sx={{ flexGrow: 1 }}>
+              <Button
+                color="inherit"
+                onClick={handleMenuClick}
+                startIcon={<MenuIcon />}
+                sx={{
+                  textTransform: 'none',
+                  fontSize: '0.95rem',
+                }}
+              >
+                导航菜单
+              </Button>
+              <Menu
+                anchorEl={anchorEl}
+                open={open}
+                onClose={handleMenuClose}
+                MenuListProps={{
+                  'aria-labelledby': 'navigation-menu',
+                }}
+              >
+                {menuItems.map((item) => (
+                  <MenuItem
+                    key={item.path}
+                    onClick={() => handleNavigation(item.path)}
+                    selected={pathname === item.path}
+                    sx={{
+                      minWidth: 160,
+                      '&.Mui-selected': {
+                        backgroundColor: 'primary.main',
+                        color: 'primary.contrastText',
+                        '&:hover': {
+                          backgroundColor: 'primary.dark',
+                        },
+                      },
+                    }}
+                  >
+                    {item.icon}
+                    {item.label}
+                  </MenuItem>
+                ))}
+              </Menu>
             </Box>
 
             <Typography variant="body2" sx={{ opacity: 0.8, ml: 2 }}>

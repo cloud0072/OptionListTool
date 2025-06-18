@@ -423,18 +423,15 @@ OptionCursor/
 │   │   ├── layout.tsx           # 根布局组件
 │   │   ├── page.tsx             # 首页（重定向）
 │   │   ├── list/                # 期权列表页面
-│   │   │   └── page.tsx
+│   │   │   └── page.tsx         # 期权列表页面（集成组件）
 │   │   ├── combination/         # 期权组合页面
-│   │   │   └── page.tsx
+│   │   │   └── page.tsx         # 期权组合页面（集成组件）
 │   │   ├── volatility/          # 波动计算页面
-│   │   │   └── page.tsx
+│   │   │   └── page.tsx         # 波动计算页面（独立实现）
+│   │   ├── not-found.tsx        # 404页面
 │   │   └── globals.css          # 全局样式
 │   ├── components/               # 共享组件目录
-│   │   ├── AppLayout.tsx        # 应用布局组件
-│   │   └── CurrentCombinationList.tsx # 当前组合列表组件
-│   ├── pages/                    # 页面组件目录
-│   │   ├── OptionListPage.tsx   # 期权列表页面组件
-│   │   └── OptionCombinationPage.tsx # 合约组合页面组件
+│   │   └── AppLayout.tsx        # 应用布局组件
 │   ├── store/                    # Redux状态管理
 │   │   ├── index.ts             # Store配置
 │   │   ├── hooks.ts             # 类型安全的hooks
@@ -453,6 +450,9 @@ OptionCursor/
 │   ├── formatters.test.ts       # 格式化工具测试
 │   └── localStorage.test.ts     # 本地存储测试
 ├── docs/                         # 文档目录
+│   ├── 关于股市.md              # 股市相关文档
+│   ├── 期权思考.md              # 期权分析文档
+│   └── 网格思考.md              # 网格策略文档
 ├── next.config.js               # Next.js配置文件
 ├── tsconfig.json                # TypeScript配置
 ├── jest.config.js               # Jest测试配置
@@ -576,6 +576,14 @@ NEXT_PUBLIC_APP_VERSION=3.1.0
 ## 更新日志
 
 ### v3.1.0 (2024-12-XX) - 当前版本 ✅
+- ✅ **架构优化重构**：将页面组件直接集成到page.tsx文件中，简化项目结构
+- ✅ **组件合并优化**：合并OptionListPage.tsx和OptionCombinationPage.tsx到对应页面，删除冗余组件文件
+- ✅ **导航菜单升级**：使用Material-UI的Menu组件替换原有按钮导航，提供更好的用户体验
+- ✅ **成本线标注优化**：为损益图表的红色成本线添加圆角边框和内边距，提升视觉效果
+- ✅ **预设组合按钮优化**：将"查看"按钮改为"导入"，新增"清空组合"按钮，操作更加直观
+- ✅ **预设组合表格增强**：在行权价列后添加标的价格列，提供更完整的合约信息展示
+- ✅ **收藏功能完善**：更新收藏数据结构，保存无风险利率和标的价格，确保导入组合时合约价格计算准确
+- ✅ **导入逻辑修复**：修复导入组合后合约价格计算错误的问题，使用保存的参数重新计算期权价格
 - ✅ **波动计算功能重构**：完全重构波动计算页面，更符合业务需求
 - ✅ **合约价值变化图**：新增价格变化和天数变化两种图表类型
 - ✅ **参数设置面板优化**：采用一行两项的网格布局，界面更加紧凑美观
