@@ -205,7 +205,7 @@ export default function OptionListPage() {
   ];
 
   return (
-    <Container maxWidth={false} sx={{ py: 3, height: '100%' }}>
+    <Container maxWidth={false} sx={{ py: 3, height: 'calc(100vh - 64px)' }}>
       {/* 头部信息和操作区域 */}
       <Paper elevation={1} sx={{ p: 2, mb: 2 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>

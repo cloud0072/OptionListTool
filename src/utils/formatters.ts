@@ -25,6 +25,19 @@ export function formatPercent(value: number, decimals: number = 2): string {
 }
 
 /**
+ * 格式化货币
+ * @param value 数值
+ * @param decimals 小数位数
+ * @returns 格式化后的货币字符串
+ */
+export function formatCurrency(value: number, decimals: number = 2): string {
+  if (isNaN(value) || value === null || value === undefined) {
+    return '--';
+  }
+  return `¥${value.toFixed(decimals)}`;
+}
+
+/**
  * 获取涨跌颜色类名
  * @param value 涨跌幅值
  * @returns CSS类名

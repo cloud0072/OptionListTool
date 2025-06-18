@@ -14,7 +14,7 @@ import {
   createTheme,
   CssBaseline,
 } from '@mui/material';
-import { TrendingUp, List, AccountBalance } from '@mui/icons-material';
+import { TrendingUp, List, AccountBalance, ShowChart } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchOptionData, clearError } from '@/store/slices/optionDataSlice';
@@ -59,6 +59,11 @@ export default function AppLayout({ children }: AppLayoutProps) {
       path: '/combination',
       label: '合约组合',
       icon: <AccountBalance sx={{ mr: 1 }} />,
+    },
+    {
+      path: '/volatility',
+      label: '波动计算',
+      icon: <ShowChart sx={{ mr: 1 }} />,
     },
   ];
 
