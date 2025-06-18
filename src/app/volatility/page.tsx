@@ -25,9 +25,17 @@ import {
   IconButton,
   Chip,
   ToggleButton,
-  ToggleButtonGroup
+  ToggleButtonGroup,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import {
+  Delete as DeleteIcon,
+  Bookmark as BookmarkIcon,
+  Visibility as VisibilityIcon
+} from '@mui/icons-material';
 import * as echarts from 'echarts';
 import { useAppSelector } from '../../store/hooks';
 import {
@@ -41,6 +49,13 @@ import {
   generateTimeChangeData
 } from '../../utils/optionVolatility';
 import { formatNumber, formatCurrency, getUniqueUnderlyings } from '../../utils/formatters';
+import { 
+  saveVolatilityCombination,
+  getSavedVolatilityCombinations,
+  deleteSavedVolatilityCombination,
+  SavedVolatilityCombination,
+  isLocalStorageSupported
+} from '../../utils/localStorage';
 
 type ChartType = 'price' | 'time';
 
@@ -82,6 +97,10 @@ export default function VolatilityPage() {
 
   // 图表数据
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
+
+  // 收藏相关状态
+  const [savedCombinations, setSavedCombinations] = useState<SavedVolatilityCombination[]>([]);
+  const [showSavedDialog, setShowSavedDialog] = useState(false);
 
   // 获取标的代码列表
   const underlyingList = getUniqueUnderlyings(optionData);
@@ -158,6 +177,155 @@ export default function VolatilityPage() {
     };
   }, []);
 
+
+
+  // 添加期权到预设组合
+  const handleAddOption = () => {
+    if (!underlyingCode || !optionResult) return;
+
+    const newOption: PresetOption = {
+      id: Date.now().toString(),
+      underlyingCode,
+      strikePrice,
+      optionType,
+      quantity,
+      direction,
+      volatility,
+      timeToExpiry,
+      result: optionResult
+    };
+
+    console.log('添加新期权:', newOption);
+    const updatedOptions = [...presetOptions, newOption];
+    console.log('更新后的预设组合:', updatedOptions);
+    setPresetOptions(updatedOptions);
+  };
+
+  // 删除预设组合中的期权
+  const handleRemoveOption = (id: string) => {
+    setPresetOptions(presetOptions.filter(option => option.id !== id));
+  };
+
+  // 切换图表类型
+  const handleChartTypeChange = (event: React.MouseEvent<HTMLElement>, newType: ChartType | null) => {
+    if (newType !== null) {
+      setChartType(newType);
+    }
+  };
+
+  // 加载收藏的组合列表
+  const loadSavedCombinations = React.useCallback(() => {
+    if (isLocalStorageSupported()) {
+      const combinations = getSavedVolatilityCombinations();
+      setSavedCombinations(combinations);
+    }
+  }, []);
+
+  // 收藏当前预设组合
+  const handleSaveCombination = React.useCallback(() => {
+    if (presetOptions.length === 0) {
+      alert('当前预设组合为空，无法收藏');
+      return;
+    }
+
+    if (!isLocalStorageSupported()) {
+      alert('浏览器不支持本地存储功能');
+      return;
+    }
+
+    try {
+      const id = saveVolatilityCombination(presetOptions);
+      loadSavedCombinations();
+      alert('组合已收藏');
+    } catch (error) {
+      alert(error instanceof Error ? error.message : '收藏失败');
+    }
+  }, [presetOptions, loadSavedCombinations]);
+
+  // 导入收藏的组合
+  const handleLoadSavedCombination = React.useCallback((savedCombo: SavedVolatilityCombination) => {
+    // 清空当前预设组合
+    setPresetOptions([]);
+
+    // 根据保存的配置重建预设组合
+    const newPresetOptions: PresetOption[] = [];
+
+    savedCombo.options.forEach(savedOpt => {
+      // 计算期权价格和希腊字母
+      const result = calculateOption({
+        underlyingPrice: savedOpt.strikePrice, // 使用行权价作为初始标的价格
+        strikePrice: savedOpt.strikePrice,
+        timeToExpiry: savedOpt.timeToExpiry,
+        riskFreeRate: riskFreeRate,
+        volatility: savedOpt.volatility,
+        optionType: savedOpt.optionType
+      });
+
+      const newOption: PresetOption = {
+        id: `${savedOpt.underlyingCode}_${savedOpt.strikePrice}_${Date.now()}_${Math.random()}`,
+        underlyingCode: savedOpt.underlyingCode,
+        strikePrice: savedOpt.strikePrice,
+        optionType: savedOpt.optionType,
+        quantity: savedOpt.quantity,
+        direction: savedOpt.direction,
+        volatility: savedOpt.volatility,
+        timeToExpiry: savedOpt.timeToExpiry,
+        result: result
+      };
+      newPresetOptions.push(newOption);
+    });
+
+    // 设置重建的预设组合
+    setPresetOptions(newPresetOptions);
+    
+    alert(`已恢复组合"${savedCombo.name}"，共${newPresetOptions.length}个合约`);
+    setShowSavedDialog(false);
+  }, [riskFreeRate]);
+
+  // 删除收藏的组合
+  const handleDeleteSavedCombination = React.useCallback((id: string) => {
+    if (deleteSavedVolatilityCombination(id)) {
+      loadSavedCombinations();
+      alert('已删除收藏的组合');
+    } else {
+      alert('删除失败');
+    }
+  }, [loadSavedCombinations]);
+
+  // 组件挂载时加载收藏列表
+  React.useEffect(() => {
+    loadSavedCombinations();
+  }, [loadSavedCombinations]);
+
+  // 计算预设组合的合计值
+  const combinationSummary = React.useMemo(() => {
+    if (presetOptions.length === 0) {
+      return {
+        totalValue: 0,
+        totalDelta: 0,
+        totalGamma: 0
+      };
+    }
+
+    return presetOptions.reduce((summary, option) => {
+      if (!option.result) return summary;
+
+      // 计算合约价值：合约价格 × 数量 × 合约单位(10000) × 买卖系数
+      const positionMultiplier = option.direction === 'buy' ? 1 : -1;
+      const contractValue = option.result.price * option.quantity * 10000 * positionMultiplier;
+      
+      // 计算Delta和Gamma：考虑数量和买卖方向
+      const positionDelta = option.result.delta * option.quantity * positionMultiplier;
+      const positionGamma = option.result.gamma * option.quantity * positionMultiplier;
+
+      return {
+        totalValue: summary.totalValue + contractValue,
+        totalDelta: summary.totalDelta + positionDelta,
+        totalGamma: summary.totalGamma + positionGamma
+      };
+    }, { totalValue: 0, totalDelta: 0, totalGamma: 0 });
+  }, [presetOptions]);
+
   // 更新图表
   useEffect(() => {
     console.log('更新图表 presetOptions:', presetOptions)
@@ -232,48 +400,36 @@ export default function VolatilityPage() {
             width: 2,
             color: '#1976d2'
           }
-        }]
+        }, 
+        // 成本价线（当有预设组合时显示）
+        ...(presetOptions.length > 0 ? [{
+          name: '成本价',
+          type: 'line',
+          data: [[xMin, combinationSummary.totalValue], [xMax, combinationSummary.totalValue]],
+          lineStyle: {
+            width: 2,
+            color: '#ff4444',
+            type: 'dashed'
+          },
+          symbol: 'none',
+          label: {
+            show: true,
+            position: 'end',
+            formatter: `成本价: ${formatCurrency(combinationSummary.totalValue)}`,
+            backgroundColor: 'rgba(255, 68, 68, 0.8)',
+            color: '#fff',
+            padding: [4, 8],
+            borderRadius: 4,
+            fontSize: 12
+          }
+        }] : [])]
       };
 
       console.log('设置图表配置:', option);
       chartInstance.current.setOption(option, true); // 强制重绘
       console.log('图表重绘完成');
     }
-  }, [chartData, chartType, presetOptions]);
-
-  // 添加期权到预设组合
-  const handleAddOption = () => {
-    if (!underlyingCode || !optionResult) return;
-
-    const newOption: PresetOption = {
-      id: Date.now().toString(),
-      underlyingCode,
-      strikePrice,
-      optionType,
-      quantity,
-      direction,
-      volatility,
-      timeToExpiry,
-      result: optionResult
-    };
-
-    console.log('添加新期权:', newOption);
-    const updatedOptions = [...presetOptions, newOption];
-    console.log('更新后的预设组合:', updatedOptions);
-    setPresetOptions(updatedOptions);
-  };
-
-  // 删除预设组合中的期权
-  const handleRemoveOption = (id: string) => {
-    setPresetOptions(presetOptions.filter(option => option.id !== id));
-  };
-
-  // 切换图表类型
-  const handleChartTypeChange = (event: React.MouseEvent<HTMLElement>, newType: ChartType | null) => {
-    if (newType !== null) {
-      setChartType(newType);
-    }
-  };
+  }, [chartData, chartType, presetOptions, combinationSummary]);
 
   return (
     <Box sx={{ p: 2, height: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -427,7 +583,7 @@ export default function VolatilityPage() {
                 <TextField
                   label="无风险利率 (%)"
                   type="number"
-                  value={riskFreeRate * 100}
+                  value={formatNumber(riskFreeRate * 100, 2)}
                   onChange={(e) => setRiskFreeRate(Number(e.target.value) / 100)}
                   size="small"
                   sx={{ flex: 1 }}
@@ -436,7 +592,7 @@ export default function VolatilityPage() {
                 <TextField
                   label="隐含波动率 (%)"
                   type="number"
-                  value={volatility * 100}
+                  value={formatNumber(volatility * 100, 2)}
                   onChange={(e) => setVolatility(Number(e.target.value) / 100)}
                   size="small"
                   sx={{ flex: 1 }}
@@ -500,79 +656,212 @@ export default function VolatilityPage() {
       {/* 下半部分：预设组合列表 */}
       <Card sx={{ height: '40%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', p: 2 }}>
-          <Typography variant="h6" gutterBottom>
-            预设组合 ({presetOptions.length}个合约)
-          </Typography>
-
-          {presetOptions.length === 0 ? (
-            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
-              暂无预设组合，请添加期权合约
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Typography variant="h6">
+              预设组合 ({presetOptions.length}个合约)
             </Typography>
-          ) : (
-            <TableContainer component={Paper} sx={{ flex: 1, overflow: 'auto' }}>
-              <Table size="small" stickyHeader>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<BookmarkIcon />}
+                onClick={handleSaveCombination}
+                disabled={presetOptions.length === 0}
+              >
+                收藏
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<VisibilityIcon />}
+                onClick={() => setShowSavedDialog(true)}
+              >
+                查看
+              </Button>
+            </Box>
+          </Box>
+
+          <TableContainer component={Paper} sx={{ 
+            flex: 1, 
+            overflow: 'auto',
+            maxHeight: 'calc(40vh - 120px)' // 确保在预设组合区域内可以滚动
+          }}>
+            <Table size="small" stickyHeader>
                 <TableHead>
                   <TableRow>
                     <TableCell>标的代码</TableCell>
-                    <TableCell align="right">行权价</TableCell>
                     <TableCell align="center">期权类型</TableCell>
-                    <TableCell align="center">买卖方向</TableCell>
-                    <TableCell align="right">数量</TableCell>
+                    <TableCell align="right">行权价</TableCell>
+                    <TableCell align="right">合约价格</TableCell>
                     <TableCell align="right">隐含波动率</TableCell>
                     <TableCell align="right">到期天数</TableCell>
-                                          <TableCell align="right">合约价格</TableCell>
-                    <TableCell align="right">合约价值</TableCell>
                     <TableCell align="right">Delta</TableCell>
                     <TableCell align="right">Gamma</TableCell>
+                    <TableCell align="center">买卖方向</TableCell>
+                    <TableCell align="right">数量</TableCell>
+                    <TableCell align="right">合约价值</TableCell>
                     <TableCell align="center">操作</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {presetOptions.map((option) => (
-                    <TableRow key={option.id}>
-                      <TableCell>{option.underlyingCode}</TableCell>
-                      <TableCell align="right">
-                        {formatNumber(option.strikePrice, 3)}
+                  {presetOptions.map((option) => {
+                    // 计算当前合约的实际价值（考虑买卖方向）
+                    const positionMultiplier = option.direction === 'buy' ? 1 : -1;
+                    const contractValue = option.result ? option.result.price * option.quantity * 10000 * positionMultiplier : 0;
+                    
+                    return (
+                      <TableRow key={option.id}>
+                        <TableCell>{option.underlyingCode}</TableCell>
+                        <TableCell align="center">
+                          <Chip
+                            label={option.optionType === 'call' ? '认购' : '认沽'}
+                            color={option.optionType === 'call' ? 'primary' : 'secondary'}
+                            size="small"
+                          />
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(option.strikePrice, 3)}
+                        </TableCell>
+                        <TableCell align="right">
+                          {option.result ? formatNumber(option.result.price, 4) : '-'}
+                        </TableCell>
+                        <TableCell align="right">
+                          {formatNumber(option.volatility * 100, 1)}%
+                        </TableCell>
+                        <TableCell align="right">{option.timeToExpiry}天</TableCell>
+                        <TableCell align="right">
+                          {option.result ? formatNumber(option.result.delta * option.quantity * positionMultiplier, 4) : '-'}
+                        </TableCell>
+                        <TableCell align="right">
+                          {option.result ? formatNumber(option.result.gamma * option.quantity * positionMultiplier, 4) : '-'}
+                        </TableCell>
+                        <TableCell align="center">
+                          <Chip
+                            label={option.direction === 'buy' ? '买入' : '卖出'}
+                            color={option.direction === 'buy' ? 'success' : 'error'}
+                            size="small"
+                          />
+                        </TableCell>
+                        <TableCell align="right">{option.quantity}</TableCell>
+                        <TableCell align="right" sx={{ 
+                          color: contractValue >= 0 ? 'success.main' : 'error.main',
+                          fontWeight: 'medium'
+                        }}>
+                          {option.result ? formatCurrency(contractValue) : '-'}
+                        </TableCell>
+                        <TableCell align="center">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleRemoveOption(option.id)}
+                            color="error"
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                  
+                  {/* 合计行 */}
+                  {presetOptions.length > 0 && (
+                    <TableRow sx={{ 
+                      backgroundColor: 'action.hover',
+                      '& .MuiTableCell-root': { 
+                        fontWeight: 'bold',
+                        borderTop: 2,
+                        borderColor: 'divider'
+                      }
+                    }}>
+                      <TableCell>合计</TableCell>
+                      <TableCell align="center">-</TableCell>
+                      <TableCell align="right">-</TableCell>
+                      <TableCell align="right">-</TableCell>
+                      <TableCell align="right">-</TableCell>
+                      <TableCell align="right">-</TableCell>
+                      <TableCell align="right" sx={{ 
+                        color: combinationSummary.totalDelta >= 0 ? 'success.main' : 'error.main'
+                      }}>
+                        {formatNumber(combinationSummary.totalDelta, 4)}
+                      </TableCell>
+                      <TableCell align="right" sx={{ 
+                        color: combinationSummary.totalGamma >= 0 ? 'success.main' : 'error.main'
+                      }}>
+                        {formatNumber(combinationSummary.totalGamma, 4)}
+                      </TableCell>
+                      <TableCell align="center">-</TableCell>
+                      <TableCell align="right">{presetOptions.reduce((sum, opt) => sum + opt.quantity, 0)}</TableCell>
+                      <TableCell align="right" sx={{ 
+                        color: combinationSummary.totalValue >= 0 ? 'success.main' : 'error.main',
+                        fontWeight: 'bold'
+                      }}>
+                        {formatCurrency(combinationSummary.totalValue)}
+                      </TableCell>
+                      <TableCell align="center">-</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            
+            {presetOptions.length === 0 && (
+              <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
+                暂无预设组合，请添加期权合约
+              </Typography>
+            )}
+        </CardContent>
+      </Card>
+
+      {/* 收藏组合对话框 */}
+      <Dialog
+        open={showSavedDialog}
+        onClose={() => setShowSavedDialog(false)}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>
+          收藏的组合 ({savedCombinations.length}个)
+        </DialogTitle>
+        <DialogContent>
+          {savedCombinations.length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
+              暂无收藏的组合
+            </Typography>
+          ) : (
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>组合名称</TableCell>
+                    <TableCell align="center">合约数量</TableCell>
+                    <TableCell align="center">保存时间</TableCell>
+                    <TableCell align="center">操作</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {savedCombinations.map((combo) => (
+                    <TableRow key={combo.id}>
+                      <TableCell>{combo.name}</TableCell>
+                      <TableCell align="center">{combo.options.length}</TableCell>
+                      <TableCell align="center">
+                        {new Date(combo.timestamp).toLocaleString('zh-CN')}
                       </TableCell>
                       <TableCell align="center">
-                        <Chip
-                          label={option.optionType === 'call' ? '认购' : '认沽'}
-                          color={option.optionType === 'call' ? 'primary' : 'secondary'}
-                          size="small"
-                        />
-                      </TableCell>
-                      <TableCell align="center">
-                        <Chip
-                          label={option.direction === 'buy' ? '买入' : '卖出'}
-                          color={option.direction === 'buy' ? 'success' : 'error'}
-                          size="small"
-                        />
-                      </TableCell>
-                      <TableCell align="right">{option.quantity}</TableCell>
-                      <TableCell align="right">
-                        {formatNumber(option.volatility * 100, 1)}%
-                      </TableCell>
-                      <TableCell align="right">{option.timeToExpiry}天</TableCell>
-                      <TableCell align="right">
-                        {option.result ? formatNumber(option.result.price, 4) : '-'}
-                      </TableCell>
-                      <TableCell align="right">
-                        {option.result ? formatCurrency(option.result.price * option.quantity * 10000) : '-'}
-                      </TableCell>
-                      <TableCell align="right">
-                        {option.result ? formatNumber(option.result.delta, 4) : '-'}
-                      </TableCell>
-                      <TableCell align="right">
-                        {option.result ? formatNumber(option.result.gamma, 4) : '-'}
-                      </TableCell>
-                      <TableCell align="center">
-                        <IconButton
-                          size="small"
-                          onClick={() => handleRemoveOption(option.id)}
-                          color="error"
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
+                        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={() => handleLoadSavedCombination(combo)}
+                          >
+                            恢复
+                          </Button>
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={() => handleDeleteSavedCombination(combo.id)}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </Box>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -580,8 +869,13 @@ export default function VolatilityPage() {
               </Table>
             </TableContainer>
           )}
-        </CardContent>
-      </Card>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setShowSavedDialog(false)}>
+            关闭
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 } 
