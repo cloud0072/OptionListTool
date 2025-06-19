@@ -420,7 +420,7 @@ interface ApiResponseFields {
 OptionCursor/
 ├── src/                          # 源代码目录
 │   ├── app/                      # Next.js App Router
-│   │   ├── layout.tsx           # 根布局组件
+│   │   ├── layout.tsx           # 根布局组件（包含应用布局）
 │   │   ├── page.tsx             # 首页（重定向）
 │   │   ├── list/                # 期权列表页面
 │   │   │   └── page.tsx         # 期权列表页面（集成组件）
@@ -431,7 +431,6 @@ OptionCursor/
 │   │   ├── not-found.tsx        # 404页面
 │   │   └── globals.css          # 全局样式
 │   ├── components/               # 共享组件目录
-│   │   └── AppLayout.tsx        # 应用布局组件
 │   ├── store/                    # Redux状态管理
 │   │   ├── index.ts             # Store配置
 │   │   ├── hooks.ts             # 类型安全的hooks

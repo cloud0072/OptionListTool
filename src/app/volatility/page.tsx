@@ -372,7 +372,8 @@ export default function VolatilityPage() {
             const xLabel = chartType === 'price' ? '标的价格' : '到期天数';
             return `
               ${xLabel}: ${formatNumber(data.axisValue, 2)}<br/>
-              组合价值: ${formatCurrency(data.value?.[1])}
+              组合价值: ${formatCurrency(data.value[1])}<br/>
+              盈亏变动: ${formatCurrency(data.value[1] - combinationSummary.totalValue)}
             `;
           }
         },
