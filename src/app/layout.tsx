@@ -53,39 +53,26 @@ function LayoutContent({ children }: LayoutContentProps) {
   const dispatch = useAppDispatch();
   const { data: optionData } = useAppSelector(state => state.optionData);
   
-  // 菜单状态
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const open = Boolean(anchorEl);
-
   const menuItems = [
     {
       path: '/list',
-      label: '合约列表',
+      label: '市场行情',
       icon: <List sx={{ mr: 1 }} />,
     },
     {
       path: '/combination',
-      label: '合约组合',
+      label: '组合策略',
       icon: <AccountBalance sx={{ mr: 1 }} />,
     },
     {
       path: '/volatility',
-      label: '波动计算',
+      label: '收益分析',
       icon: <ShowChart sx={{ mr: 1 }} />,
     },
   ];
 
   const handleNavigation = (path: string) => {
     router.push(path);
-    setAnchorEl(null); // 关闭菜单
-  };
-
-  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
   };
 
   // 加载期权数据
@@ -126,51 +113,30 @@ function LayoutContent({ children }: LayoutContentProps) {
             </Typography>
             
             {/* 导航菜单 */}
-            <Box sx={{ flexGrow: 1 }}>
-              <Button
-                color="inherit"
-                onClick={handleMenuClick}
-                startIcon={<MenuIcon />}
-                sx={{
-                  textTransform: 'none',
-                  fontSize: '0.95rem',
-                }}
-              >
-                导航菜单
-              </Button>
-              <Menu
-                anchorEl={anchorEl}
-                open={open}
-                onClose={handleMenuClose}
-                MenuListProps={{
-                  'aria-labelledby': 'navigation-menu',
-                }}
-              >
-                {menuItems.map((item) => (
-                  <MenuItem
-                    key={item.path}
-                    onClick={() => handleNavigation(item.path)}
-                    selected={pathname === item.path}
-                    sx={{
-                      minWidth: 160,
-                      '&.Mui-selected': {
-                        backgroundColor: 'primary.main',
-                        color: 'primary.contrastText',
-                        '&:hover': {
-                          backgroundColor: 'primary.dark',
-                        },
-                      },
-                    }}
-                  >
-                    {item.icon}
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </Menu>
+            <Box sx={{ flexGrow: 1, display: 'flex' }}>
+              {menuItems.map((item) => (
+                <Button
+                  key={item.path}
+                  color="inherit"
+                  onClick={() => handleNavigation(item.path)}
+                  startIcon={item.icon}
+                  sx={{
+                    textTransform: 'none',
+                    fontSize: '0.95rem',
+                    opacity: pathname === item.path ? 1 : 0.7,
+                    fontWeight: pathname === item.path ? 'bold' : 'normal',
+                    '&:hover': {
+                      opacity: 1,
+                    },
+                  }}
+                >
+                  {item.label}
+                </Button>
+              ))}
             </Box>
 
             <Typography variant="body2" sx={{ opacity: 0.8, ml: 2 }}>
-              v2.1.0
+              v3.1.0
             </Typography>
           </Toolbar>
         </AppBar>
