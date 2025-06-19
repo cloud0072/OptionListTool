@@ -29,7 +29,7 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions
+  DialogActions,
 } from '@mui/material';
 import {
   Delete as DeleteIcon,
@@ -56,6 +56,7 @@ import {
   SavedVolatilityCombination,
   isLocalStorageSupported
 } from '../../utils/localStorage';
+import toast from 'react-hot-toast';
 
 type ChartType = 'price' | 'time';
 
@@ -224,21 +225,21 @@ export default function VolatilityPage() {
   // 收藏当前预设组合
   const handleSaveCombination = React.useCallback(() => {
     if (presetOptions.length === 0) {
-      alert('当前预设组合为空，无法收藏');
+      toast.error('当前预设组合为空，无法收藏');
       return;
     }
 
     if (!isLocalStorageSupported()) {
-      alert('浏览器不支持本地存储功能');
+      toast.error('浏览器不支持本地存储功能');
       return;
     }
 
     try {
       const id = saveVolatilityCombination(presetOptions, riskFreeRate, underlyingPrice);
       loadSavedCombinations();
-      alert('组合已收藏');
+      toast.success('组合已收藏');
     } catch (error) {
-      alert(error instanceof Error ? error.message : '收藏失败');
+      toast.error(error instanceof Error ? error.message : '收藏失败');
     }
   }, [presetOptions, loadSavedCombinations]);
 
@@ -282,7 +283,7 @@ export default function VolatilityPage() {
     // 设置重建的预设组合
     setPresetOptions(newPresetOptions);
     
-    alert(`已恢复组合"${savedCombo.name}"，共${newPresetOptions.length}个合约`);
+    toast.success(`已恢复组合"${savedCombo.name}"，共${newPresetOptions.length}个合约`);
     setShowSavedDialog(false);
   }, []);
 
@@ -290,9 +291,9 @@ export default function VolatilityPage() {
   const handleDeleteSavedCombination = React.useCallback((id: string) => {
     if (deleteSavedVolatilityCombination(id)) {
       loadSavedCombinations();
-      alert('已删除收藏的组合');
+      toast.success('已删除收藏的组合');
     } else {
-      alert('删除失败');
+      toast.error('删除失败');
     }
   }, [loadSavedCombinations]);
 
@@ -894,6 +895,7 @@ export default function VolatilityPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
     </Box>
   );
 } 
