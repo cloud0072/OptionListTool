@@ -14,7 +14,7 @@ import {
   createTheme,
   CssBaseline,
 } from '@mui/material';
-import { TrendingUp, List, AccountBalance, ShowChart, Menu as MenuIcon } from '@mui/icons-material';
+import { TrendingUp, List, AccountBalance, ShowChart, Menu as MenuIcon, School } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { Provider } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
@@ -69,6 +69,11 @@ function LayoutContent({ children }: LayoutContentProps) {
       label: '收益分析',
       icon: <ShowChart sx={{ mr: 1 }} />,
     },
+    {
+      path: '/guide',
+      label: '交易指南',
+      icon: <School sx={{ mr: 1 }} />,
+    },
   ];
 
   const handleNavigation = (path: string) => {
@@ -105,7 +110,7 @@ function LayoutContent({ children }: LayoutContentProps) {
       <CssBaseline />
       <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         {/* 顶部导航栏 */}
-        <AppBar position="static" elevation={2}>
+        <AppBar position="fixed" elevation={2} sx={{ zIndex: 1100 }}>
           <Toolbar>
             <TrendingUp sx={{ mr: 1 }} />
             <Typography variant="h6" component="div" sx={{ mr: 2 }}>
