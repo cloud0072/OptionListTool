@@ -1,0 +1,54 @@
+// SCSS 变量定义
+
+// 主题色彩
+$color-primary: #409eff;
+$color-primary-light: #66b1ff;
+$color-primary-dark: #337ecc;
+
+// 涨跌颜色（中国股市习惯：红涨绿跌）
+$color-rise: #f56565;      // 红色 - 上涨
+$color-fall: #48bb78;      // 绿色 - 下跌
+$color-neutral: #4a5568;   // 灰色 - 无变化
+
+// 背景颜色
+$bg-color-primary: #ffffff;
+$bg-color-secondary: #f5f7fa;
+$bg-color-light: #fafbfc;
+
+// 文字颜色
+$text-color-primary: #303133;
+$text-color-regular: #606266;
+$text-color-secondary: #909399;
+$text-color-placeholder: #c0c4cc;
+
+// 边框颜色
+$border-color-base: #dcdfe6;
+$border-color-light: #e4e7ed;
+$border-color-lighter: #ebeef5;
+
+// 阴影
+$box-shadow-base: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04);
+$box-shadow-light: 0 2px 12px 0 rgba(0, 0, 0, .1);
+
+// 边框圆角
+$border-radius-base: 4px;
+$border-radius-small: 2px;
+
+// 字体大小
+$font-size-extra-large: 20px;
+$font-size-large: 18px;
+$font-size-medium: 16px;
+$font-size-base: 14px;
+$font-size-small: 13px;
+$font-size-extra-small: 12px;
+
+// 间距
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+// 布局宽度
+$container-max-width: 1400px;
+$sidebar-width: 240px; 

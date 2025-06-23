@@ -1,0 +1,386 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Vue期权分析系统开发规则
+
+## 项目概述
+将基于Next.js+React+Redux的期权分析系统重写为Vite+Vue3+Pinia+Vue Router架构，保持功能完全一致。
+
+## 技术栈规范
+
+### 核心技术
+- **构建工具**: [Vite](mdc:vite.config.ts) - 快速开发构建工具
+- **框架**: Vue 3 - 使用Composition API
+- **状态管理**: Pinia - 替代Redux，提供类型安全的状态管理
+- **路由**: Vue Router 4 - 客户端路由管理
+- **UI组件库**: Element Plus - 替代Material UI
+- **图表库**: ECharts - 保持与原项目一致，用于绘制损益图
+- **HTTP客户端**: Axios - 保持与原项目一致
+- **CSS预处理**: SCSS/SASS
+- **TypeScript**: 全面使用TypeScript确保类型安全
+
+### 依赖包管理
+- 使用 `pnpm` 作为包管理器
+- 所有依赖版本锁定到最新稳定版本
+
+## 项目结构规范
+
+```
+src/
+├── main.ts                 # 应用入口文件
+├── App.vue                 # 根组件
+├── router/                 # 路由配置
+│   └── index.ts           # 主路由文件
+├── stores/                 # Pinia状态管理
+│   ├── index.ts           # store入口
+│   └── modules/           # 各功能模块的store
+│       └── option.ts      # 期权数据状态管理
+├── services/              # API服务层
+│   └── optionApi.ts       # 期权API接口
+├── components/            # 公共组件
+│   ├── charts/            # 图表相关组件
+│   └── common/            # 通用组件
+├── views/                 # 页面组件
+│   ├── OptionGuide.vue    # 期权指南页面
+│   ├── OptionList.vue     # 期权列表页面
+│   ├── OptionCombination.vue # 期权组合页面
+│   └── VolatilityAnalysis.vue # 波动率分析页面
+├── utils/                 # 工具函数
+│   ├── formatters.ts      # 格式化工具
+│   ├── optionCombination.ts # 期权组合计算
+│   ├── localStorage.ts    # 本地存储工具  
+│   └── optionVolatility.ts # 波动率计算
+├── types/                 # TypeScript类型定义
+│   └── option.ts          # 期权相关类型
+└── styles/               # 全局样式
+    ├── index.scss        # 主样式文件
+    └── variables.scss    # SCSS变量
+```
+
+## 核心功能要求
+
+### 1. 期权指南教学功能
+- **内容模块化**: 分为基础知识、定价模型、策略详解、风险管理四大模块
+- **导航系统**: 左侧固定导航目录，支持锚点跳转和高亮显示
+- **图表展示**: 自定义SVG损益图表组件，展示不同策略的损益曲线
+- **数据表格**: 使用Element Plus表格展示ETF期权品种、费用结构等信息
+- **交互功能**: 返回顶部按钮、滚动监听、章节定位
+- **响应式设计**: 适配PC和移动端显示
+
+### 2. 期权数据获取与展示
+- **API接口**: 复用原项目的东方财富期权API
+- **数据字段**: 保持与原项目完全一致的字段映射
+- **实时刷新**: 支持手动刷新和自动刷新
+- **数据缓存**: 使用Pinia进行状态管理和缓存
+
+### 3. 期权列表功能
+- **表格展示**: 使用Element Plus的Table组件
+- **排序功能**: 支持按各字段升降序排序
+- **筛选功能**: 
+  - 期权类型筛选（看涨/看跌）
+  - 标的代码筛选
+  - 到期月份筛选
+  - 波动率范围筛选
+- **数据格式化**: 保持与原项目一致的数字格式化
+
+### 4. 期权组合与损益分析
+- **组合构建**: 支持添加多个期权头寸
+- **头寸管理**: 支持买入/卖出方向和数量设置
+- **损益图绘制**: 使用ECharts绘制损益图表
+- **关键指标计算**:
+  - 盈亏平衡点
+  - 最大盈利/亏损
+  - 损益拐点分析
+- **组合保存**: 支持保存和加载期权组合
+
+### 5. 波动率分析
+- **历史波动率**: 计算和展示历史波动率
+- **隐含波动率**: 展示期权的隐含波动率
+- **波动率图表**: 使用ECharts绘制波动率走势
+
+## 开发规范
+
+### Vue开发规范
+- 优先使用Composition API
+- 使用`<script setup>`语法
+- 组件命名使用PascalCase
+- Props和Emits使用TypeScript接口定义
+- 使用`defineProps`和`defineEmits`宏
+
+### 状态管理规范
+- 使用Pinia替代Redux
+- Store按功能模块拆分
+- 异步操作使用actions
+- 保持状态的不可变性
+
+### 路由规范
+- 路由懒加载
+- 路由守卫处理权限
+- 使用路由元信息
+
+### 样式规范
+- 使用SCSS预处理器
+- 组件样式使用scoped
+- 全局样式统一管理
+- 响应式设计适配移动端
+
+### TypeScript规范
+- 严格类型检查
+- 接口定义复用
+- 避免使用any类型
+- 使用泛型提高代码复用性
+
+## API接口规范
+
+### 期权数据API
+```typescript
+// 基础URL保持不变
+const BASE_URL = 'https://push2.eastmoney.com/api/qt/clist/get';
+
+// 请求参数保持与原项目一致
+const DEFAULT_PARAMS = {
+  fid: 'f250',
+  po: '1', 
+  pz: '100',
+  fields: 'f1,f2,f3,f12,f14,f161,f249,f250,f298,f299,f300,f301,f303,f325,f326,f330,f331,f332,f333,f334,f335,f336,f337',
+  fs: 'm:10'
+};
+```
+
+### 数据类型定义
+保持与原项目[option.ts](mdc:../OptionCursor/src/types/option.ts)完全一致的类型定义。
+
+## API接口字段详细说明
+
+### OptionData接口字段映射表
+
+| 字段名 | 中文名称 | 数据类型 | 原始单位 | 显示单位 | 转换规则 | 格式化函数 | 显示格式 | 备注说明 |
+|--------|----------|----------|----------|----------|----------|------------|----------|----------|
+| f1 | 预留字段 | string | - | - | 无需转换 | - | - | 预留字段，暂未使用 |
+| f2 | 最新价 | number | 万分之一元 | 元 | ÷1000 | formatNumber(value, 0) | 整数 | 期权合约当前价格 |
+| f3 | 涨跌幅 | number | 万分之一% | % | ÷100 | formatPriceChange(value/100) | +/-X.XX% | 相对前一交易日涨跌幅，带颜色显示 |
+| f12 | 合约代码 | string | - | - | 无需转换 | - | 原值 | 期权合约唯一标识码 |
+| f14 | 合约名称 | string | - | - | 无需转换 | - | 原值 | 期权合约中文名称 |
+| f161 | 行权价 | number | 万分之一元 | 元 | ÷1000 | formatNumber(value/1000, 3) | X.XXX | 期权行权执行价格 |
+| f249 | 隐含波动率 | number | 万分之一% | % | ÷100 | formatPercent(value/100, 2) | XX.XX% | 市场隐含的波动率水平 |
+| f250 | 期权折溢价率 | number | 万分之一% | % | ÷100 | formatPercent(value/100, 2) | +/-XX.XX% | 期权理论价值与市价差异，带颜色显示 |
+| f298 | 时间价值 | number | 万分之一元 | 元 | ÷1000 | formatNumber(value, 0) | 整数 | 期权时间价值部分 |
+| f299 | 内在价值 | number | 万分之一元 | 元 | ÷1000 | formatNumber(value, 0) | 整数 | 期权内在价值部分 |
+| f300 | 理论价格 | number | 万分之一元 | 元 | ÷1000 | formatNumber(value, 0) | 整数 | 理论定价模型计算价格 |
+| f301 | 到期时间 | string/number | YYYYMMDD | YYYYMMDD | 无需转换 | - | 原值 | 期权到期日期 |
+| f303 | 杠杆比率 | number | 万分之一倍 | 倍 | ÷100 | formatNumber(value/100, 2) | XX.XX | 期权价格变动相对标的变动倍数 |
+| f325 | Delta | number | 万分之一 | 小数 | ÷10000 | formatNumber(value/10000, 4) | 0.XXXX | 期权价格对标的价格敏感性 |
+| f326 | Gamma | number | 万分之一 | 小数 | ÷10000 | formatNumber(value/10000, 4) | 0.XXXX | Delta对标的价格变动敏感性 |
+| f331 | 标的代码 | string | - | - | 无需转换 | - | 原值 | 标的证券代码 |
+| f333 | 标的名称 | string | - | - | 无需转换 | - | 原值 | 标的证券中文名称 |
+| f334 | 标的最新价 | number | 万分之一元 | 元 | ÷1000 | formatNumber(value/1000, 3) | X.XXX | 标的证券当前价格 |
+| f335 | 标的涨跌幅 | number | 万分之一% | % | ÷100 | formatPriceChange(value/100) | +/-X.XX% | 标的证券涨跌幅，带颜色显示 |
+| f336 | 标的历史波动率 | number | 万分之一% | % | ÷100 | formatPercent(value/100, 2) | XX.XX% | 标的证券历史波动率 |
+| f337 | 盈亏平衡价 | number | 万分之一元 | 元 | ÷1000 | formatNumber(value/1000, 3) | X.XXX | 期权到期盈亏平衡点价格 |
+
+### 颜色显示规则
+
+```typescript
+// 涨跌颜色映射
+export function getPriceChangeClass(value: number): string {
+  if (isNaN(value) || value === 0) return '';
+  return value > 0 ? 'rise' : 'fall';  // 红涨绿跌
+}
+
+// 对应的CSS颜色值
+const colors = {
+  rise: '#f56565',     // 红色 - 上涨
+  fall: '#48bb78',     // 绿色 - 下跌
+  neutral: '#4a5568'   // 灰色 - 无变化
+};
+```
+
+### 数据格式化函数说明
+
+```typescript
+// 数字格式化（保留小数位）
+formatNumber(value: number, decimals: number = 2): string
+// 示例：formatNumber(123.456, 2) → "123.46"
+
+// 百分比格式化
+formatPercent(value: number, decimals: number = 2): string  
+// 示例：formatPercent(12.34, 2) → "12.34%"
+
+// 涨跌幅格式化（带正负号）
+formatPriceChange(value: number): string
+// 示例：formatPriceChange(5.23) → "+5.23%"
+//       formatPriceChange(-3.45) → "-3.45%"
+
+// 货币格式化
+formatCurrency(value: number, decimals: number = 2): string
+// 示例：formatCurrency(123.45, 2) → "¥123.45"
+```
+
+### API响应数据处理流程
+
+1. **数据获取**: 从东方财富API获取原始数据
+2. **数据转换**: 将原始数值按转换规则处理（如除以1000、10000等）
+3. **格式化显示**: 使用格式化函数处理显示格式
+4. **颜色标记**: 根据涨跌情况应用颜色样式
+5. **排序筛选**: 支持多字段排序和条件筛选
+
+### 特殊字段处理说明
+
+- **f301 (到期时间)**: YYYYMMDD格式，用于计算剩余天数和分组
+- **期权类型判断**: 通过f14字段中是否包含"购"或"沽"判断期权类型
+- **标的分组**: 使用f331和f333字段进行标的证券分组显示
+- **希腊字母**: f325(Delta)和f326(Gamma)需要特别精确显示到4位小数
+
+## 组件设计规范
+
+### 图表组件
+- 封装ECharts为Vue组件
+- 支持响应式更新
+- 提供统一的图表配置接口
+
+### 表格组件
+- 基于Element Plus Table
+- 支持排序、筛选、分页
+- 数据格式化统一处理
+
+### 表单组件
+- 统一表单验证规则
+- 支持动态表单项
+- 表单状态管理
+
+## 性能优化规范
+
+### 打包优化
+- 代码分割和懒加载
+- 第三方库按需引入
+- 静态资源压缩
+
+### 运行时优化
+- 虚拟滚动处理大数据量
+- 防抖节流处理用户交互
+- 图表渲染优化
+
+## 测试规范
+
+### 单元测试
+- 使用Vitest作为测试框架
+- 覆盖工具函数和核心逻辑
+- 测试文件命名为`*.test.ts`
+
+### 组件测试
+- 使用Vue Test Utils
+- 测试组件交互和渲染
+- Mock外部依赖
+
+## 开发工作流程
+
+### 环境设置
+1. 使用`pnpm create vue@latest`初始化项目
+2. 配置TypeScript、Router、Pinia
+3. 安装Element Plus、ECharts等依赖
+4. 配置Vite构建工具
+
+### 开发顺序
+1. 搭建基础项目结构
+2. 实现API服务层
+3. 实现状态管理
+4. 开发期权指南页面
+5. 开发期权列表页面
+6. 开发期权组合页面
+7. 开发波动率分析页面
+8. 优化性能和用户体验
+
+### 代码质量
+- 使用ESLint和Prettier
+- 提交前代码检查
+- 遵循Git提交规范
+
+## 部署规范
+
+### 构建配置
+- 生产环境优化配置
+- 环境变量管理
+- 静态资源CDN配置
+
+### 部署方式
+- 支持静态站点部署
+- 配置nginx代理
+- 支持Docker容器化部署
+
+## 注意事项
+
+1. **功能一致性**: 必须与原项目功能完全一致，特别是API接口和损益计算逻辑
+2. **数据兼容**: 保持数据结构和字段映射的完全兼容
+3. **用户体验**: 界面交互保持流畅，响应速度不低于原项目
+4. **浏览器兼容**: 支持现代浏览器（Chrome、Firefox、Safari、Edge）
+5. **移动端适配**: 基础的移动端响应式支持
+
+## 页面功能对应关系
+
+### 1. 期权指南页面 (`/guide`)
+**原项目**: `src/app/guide/page.tsx`  
+**新项目**: `src/views/OptionGuide.vue`
+
+**功能要求**:
+- **教学内容模块化展示**：
+  - ETF期权基础知识（定义、开户条件、可交易品种、交易时间费用）
+  - 期权定价模型与希腊字母（Black-Scholes、二叉树模型、波动率分析）
+  - 期权策略详解（基础策略、价差策略、组合策略、波动率策略、套利策略）
+  - 期权风险管理（仓位管理、风险监控、心理管理）
+- **交互功能**：
+  - 左侧固定导航目录，支持锚点跳转
+  - 返回顶部浮动按钮
+  - 内置损益图表展示（SVG自绘图表）
+- **数据展示**：
+  - ETF期权品种对比表格
+  - 开户条件要求表格
+  - 交易费用结构表格
+  - 策略对比分析表格
+- **UI特性**：
+  - 响应式设计，支持移动端
+  - 章节高亮导航
+  - 滚动监听和章节定位
+  - 警告提示框（风险提醒）
+
+### 2. 期权列表页面 (`/list`)
+**原项目**: `src/app/list/page.tsx`  
+**新项目**: `src/views/OptionList.vue`
+
+**功能要求**:
+- 期权数据表格展示（分页、排序、筛选）
+- 实时数据刷新
+- 多条件筛选（期权类型、波动率范围、标的代码等）
+- 数据导出功能
+- 响应式设计
+
+### 3. 期权组合页面 (`/combination`)
+**原项目**: `src/app/combination/page.tsx`  
+**新项目**: `src/views/OptionCombination.vue`
+
+**功能要求**:
+- 期权组合创建和管理
+- 损益图表展示
+- 组合保存和加载
+- 风险指标计算
+- 拐点分析
+
+### 4. 波动率分析页面 (`/volatility`)
+**原项目**: `src/app/volatility/page.tsx`  
+**新项目**: `src/views/VolatilityAnalysis.vue`
+
+**功能要求**:
+- 波动率图表展示
+- 收益分析计算
+- 参数调整界面
+- 分析结果导出
+
+## 关键文件引用
+
+- 原项目指南页面: [guide/page.tsx](mdc:../OptionCursor/src/app/guide/page.tsx)
+- 原项目API服务: [optionApi.ts](mdc:../OptionCursor/src/services/optionApi.ts)
+- 原项目类型定义: [option.ts](mdc:../OptionCursor/src/types/option.ts) 
+- 原项目工具函数: [formatters.ts](mdc:../OptionCursor/src/utils/formatters.ts)
+- 原项目组合计算: [optionCombination.ts](mdc:../OptionCursor/src/utils/optionCombination.ts)
+- 原项目本地存储: [localStorage.ts](mdc:../OptionCursor/src/utils/localStorage.ts)
