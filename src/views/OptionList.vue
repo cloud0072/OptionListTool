@@ -16,19 +16,7 @@
           <!-- 右侧操作区域 -->
           <div class="header-actions">
             <!-- 筛选器组 -->
-            <div class="filters-group">
-              <el-select
-                v-model="localFilters.optionType"
-                placeholder="期权类型"
-                size="default"
-                style="width: 120px;"
-                @change="updateFilters"
-              >
-                <el-option label="全部" value="all" />
-                <el-option label="认购期权" value="call" />
-                <el-option label="认沽期权" value="put" />
-              </el-select>
-              
+            <div class="filters-group">              
               <el-select
                 v-model="localFilters.underlying"
                 placeholder="标的代码"
@@ -44,7 +32,19 @@
                   :value="underlying.code"
                 />
               </el-select>
-              
+
+              <el-select
+                v-model="localFilters.optionType"
+                placeholder="期权类型"
+                size="default"
+                style="width: 120px;"
+                @change="updateFilters"
+              >
+                <el-option label="全部类型" value="all" />
+                <el-option label="认购期权" value="call" />
+                <el-option label="认沽期权" value="put" />
+              </el-select>
+
               <el-select
                 v-model="localFilters.expiryMonth"
                 placeholder="到期月份"
@@ -60,7 +60,7 @@
                   :value="month"
                 />
               </el-select>
-              
+
               <el-button size="default" @click="resetFilters">重置</el-button>
             </div>
             
@@ -98,20 +98,20 @@
           ref="tableRef"
         >
           <!-- 合约信息 -->
-          <el-table-column prop="f12" label="合约代码" width="120" sortable="custom">
+          <el-table-column prop="f12" label="合约代码" min-width="100" sortable="custom">
             <template #default="{ row }">
               <el-text class="code-text">{{ row.f12 }}</el-text>
             </template>
           </el-table-column>
           
-          <el-table-column prop="f14" label="合约名称" width="160" sortable="custom" show-overflow-tooltip>
+          <el-table-column prop="f14" label="合约名称" min-width="160" sortable="custom" show-overflow-tooltip>
             <template #default="{ row }">
               <el-text>{{ row.f14 }}</el-text>
             </template>
           </el-table-column>
           
           <!-- 价格信息 -->
-          <el-table-column prop="f2" label="最新价" width="90" align="right" sortable="custom">
+          <el-table-column prop="f2" label="最新价" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text :class="getPriceChangeClass(row.f3)" class="price-text">
                 {{ formatNumber(row.f2, 0) }}
@@ -119,7 +119,7 @@
             </template>
           </el-table-column>
           
-          <el-table-column prop="f3" label="涨跌幅" width="100" align="right" sortable="custom">
+          <el-table-column prop="f3" label="涨跌幅" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text :class="getPriceChangeClass(row.f3)" class="change-text">
                 {{ formatPriceChange(row.f3 / 100) }}
@@ -127,20 +127,20 @@
             </template>
           </el-table-column>
           
-          <el-table-column prop="f161" label="行权价" width="90" align="right" sortable="custom">
+          <el-table-column prop="f161" label="行权价" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text class="strike-text">{{ formatNumber(row.f161 / 1000, 3) }}</el-text>
             </template>
           </el-table-column>
           
           <!-- 期权特有指标 -->
-          <el-table-column prop="f249" label="隐含波动率" width="110" align="right" sortable="custom">
+          <el-table-column prop="f249" label="隐含波动率" min-width="120" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text class="volatility-text">{{ formatPercent(row.f249 / 100, 2) }}</el-text>
             </template>
           </el-table-column>
           
-          <el-table-column prop="f250" label="折溢价率" width="100" align="right" sortable="custom">
+          <el-table-column prop="f250" label="折溢价率" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text :class="getPriceChangeClass(row.f250)" class="premium-text">
                 {{ formatPriceChange(row.f250 / 100) }}
@@ -148,51 +148,45 @@
             </template>
           </el-table-column>
           
-          <el-table-column prop="f298" label="时间价值" width="90" align="right" sortable="custom">
+          <el-table-column prop="f298" label="时间价值" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text>{{ formatNumber(row.f298, 0) }}</el-text>
             </template>
           </el-table-column>
           
-          <el-table-column prop="f299" label="内在价值" width="90" align="right" sortable="custom">
+          <el-table-column prop="f299" label="内在价值" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text>{{ formatNumber(row.f299, 0) }}</el-text>
             </template>
           </el-table-column>
           
-          <el-table-column prop="f300" label="理论价格" width="90" align="right" sortable="custom">
+          <el-table-column prop="f300" label="理论价格" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text>{{ formatNumber(row.f300, 0) }}</el-text>
             </template>
           </el-table-column>
           
           <!-- 希腊字母 -->
-          <el-table-column prop="f325" label="Delta" width="80" align="right" sortable="custom">
+          <el-table-column prop="f325" label="Delta" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text class="greek-text">{{ formatNumber(row.f325 / 10000, 4) }}</el-text>
             </template>
           </el-table-column>
           
-          <el-table-column prop="f326" label="Gamma" width="80" align="right" sortable="custom">
+          <el-table-column prop="f326" label="Gamma" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text class="greek-text">{{ formatNumber(row.f326 / 10000, 4) }}</el-text>
             </template>
           </el-table-column>
           
-          <el-table-column prop="f303" label="杠杆比率" width="90" align="right" sortable="custom">
+          <el-table-column prop="f303" label="杠杆比率" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text>{{ formatNumber(row.f303 / 100, 2) }}</el-text>
             </template>
           </el-table-column>
           
           <!-- 标的信息 -->
-          <el-table-column prop="f331" label="标的代码" width="100" sortable="custom">
-            <template #default="{ row }">
-              <el-text class="underlying-code">{{ row.f331 }}</el-text>
-            </template>
-          </el-table-column>
-          
-          <el-table-column prop="f334" label="标的价格" width="90" align="right" sortable="custom">
+          <el-table-column prop="f334" label="标的价格" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text :class="getPriceChangeClass(row.f335)">
                 {{ formatNumber(row.f334 / 1000, 3) }}
@@ -200,7 +194,7 @@
             </template>
           </el-table-column>
           
-          <el-table-column prop="f335" label="标的涨跌幅" width="110" align="right" sortable="custom">
+          <el-table-column prop="f335" label="标的涨跌幅" min-width="120" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text :class="getPriceChangeClass(row.f335)">
                 {{ formatPriceChange(row.f335 / 100) }}
@@ -208,13 +202,7 @@
             </template>
           </el-table-column>
           
-          <el-table-column prop="f337" label="盈亏平衡价" width="110" align="right" sortable="custom">
-            <template #default="{ row }">
-              <el-text>{{ formatNumber(row.f337 / 1000, 3) }}</el-text>
-            </template>
-          </el-table-column>
-          
-          <el-table-column prop="f301" label="到期时间" width="100" sortable="custom">
+          <el-table-column prop="f301" label="到期时间" min-width="100" sortable="custom">
             <template #default="{ row }">
               <el-text class="expire-text">{{ formatExpireDate(row.f301) }}</el-text>
             </template>
@@ -404,16 +392,15 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .option-list {
-  height: calc(100vh - 60px);
-  padding: 16px;
+  height: calc(100vh - 60px - 40px);
   box-sizing: border-box;
   
   .el-card {
-    height: calc(100% - 32px);
+    height: 100%;
     
     :deep(.el-card__body) {
       height: calc(100% - 70px);
-      padding: 0 20px 20px 20px;
+      padding: 0;
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
@@ -456,11 +443,11 @@ onUnmounted(() => {
       .filters-group {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 16px;
-        background-color: #f5f7fa;
-        border-radius: 6px;
-        border: 1px solid #e4e7ed;
+        gap: 16px;
+        padding: 0;
+        // background-color: #f5f7fa;
+        // border-radius: 6px;
+        // border: 1px solid #e4e7ed;
       }
     }
   }
@@ -484,6 +471,26 @@ onUnmounted(() => {
             
             .cell {
               padding: 8px 12px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              
+              // 确保排序图标和文本在一行
+              .caret-wrapper {
+                // display: inline-block;
+                // vertical-align: middle;
+                margin-left: 4px;
+                // height: 24px;
+                width: 24px;
+                
+                .sort-caret {
+                  &.ascending,
+                  &.descending {
+                    border-left: 5px solid transparent;
+                    border-right: 5px solid transparent;
+                  }
+                }
+              }
             }
           }
         }
