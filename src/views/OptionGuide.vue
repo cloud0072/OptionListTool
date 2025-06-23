@@ -312,10 +312,9 @@
           <div class="charts-container">
             <ProfitLossChart
               title="认购牛市价差"
-              :strike-price="2.9"
-              :premium="0.05"
-              option-type="call"
-              position="long"
+              strategy-type="bull-spread"
+              :strike-prices="[2.8, 3.2]"
+              :premiums="[0.15, 0.05]"
             />
           </div>
         </div>
@@ -338,10 +337,9 @@
           <div class="charts-container">
             <ProfitLossChart
               title="认沽熊市价差"
-              :strike-price="3.1"
-              :premium="0.05"
-              option-type="put"
-              position="long"
+              strategy-type="bear-spread"
+              :strike-prices="[2.8, 3.2]"
+              :premiums="[0.05, 0.15]"
             />
           </div>
         </div>
@@ -360,6 +358,15 @@
             <li>买入1张高行权价认购期权</li>
             <li>净支付权利金</li>
           </ul>
+
+          <div class="charts-container">
+            <ProfitLossChart
+              title="认购蝶式组合"
+              strategy-type="butterfly"
+              :strike-prices="[2.7, 3.0, 3.3]"
+              :premiums="[0.25, 0.1, 0.02]"
+            />
+          </div>
         </div>
 
         <!-- 铁鹰组合 -->
@@ -376,6 +383,15 @@
             <li>卖出高行权价认购期权</li>
             <li>买入更高行权价认购期权</li>
           </ul>
+
+          <div class="charts-container">
+            <ProfitLossChart
+              title="铁鹰组合策略"
+              strategy-type="iron-condor"
+              :strike-prices="[2.7, 2.9, 3.1, 3.3]"
+              :premiums="[0.02, 0.08, 0.08, 0.02]"
+            />
+          </div>
         </div>
 
         <!-- 跨式组合 -->
@@ -392,6 +408,15 @@
             <li>净支付权利金</li>
             <li>盈利来自于标的资产价格的大幅波动</li>
           </ul>
+
+          <div class="charts-container">
+            <ProfitLossChart
+              title="长跨式组合"
+              strategy-type="straddle"
+              :strike-prices="[3.0]"
+              :premiums="[0.1, 0.1]"
+            />
+          </div>
         </div>
 
         <!-- 波动率策略 -->
@@ -576,6 +601,15 @@ const tradingFees = [
   { feeType: '平仓手续费', amount: '1.7元/张', description: '买入平仓或卖出平仓' },
   { feeType: '行权手续费', amount: '1.7元/张', description: '期权到期行权' },
   { feeType: '履约手续费', amount: '0.6元/千股', description: '义务方履约交割' },
+]
+
+const comparisonData = [
+  { aspect: '投资门槛', stock: '无特殊要求', option: '需要50万资产及相关经验' },
+  { aspect: '收益特点', stock: '价格涨跌获得收益', option: '时间价值+内在价值收益' },
+  { aspect: '风险程度', stock: '价格波动风险', option: '权利金损失+时间价值风险' },
+  { aspect: '投资策略', stock: '买入持有为主', option: '多种组合策略灵活运用' },
+  { aspect: '杠杆效应', stock: '无杠杆', option: '具有杠杆放大效应' },
+  { aspect: '时间因素', stock: '无时间限制', option: '有到期时间限制' },
 ]
 </script>
 
