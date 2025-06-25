@@ -1,7 +1,7 @@
-import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import { fetchAllOptionData, formatOptionData } from '@/services/optionApi'
-import type { OptionData, FilterOptions, SortConfig } from '@/types/option'
+import {defineStore} from 'pinia'
+import {ref, computed} from 'vue'
+import {fetchAllOptionData, formatOptionData} from '@/services/optionApi'
+import type {OptionData, FilterOptions, SortConfig} from '@/types/option'
 
 export const useOptionStore = defineStore('option', () => {
   // 状态
@@ -66,14 +66,14 @@ export const useOptionStore = defineStore('option', () => {
       filtered.sort((a, b) => {
         const aValue = a[sortConfig.value.key!]
         const bValue = b[sortConfig.value.key!]
-        
+
         if (typeof aValue === 'number' && typeof bValue === 'number') {
           return sortConfig.value.direction === 'asc' ? aValue - bValue : bValue - aValue
         }
-        
+
         const aStr = String(aValue).toLowerCase()
         const bStr = String(bValue).toLowerCase()
-        
+
         if (sortConfig.value.direction === 'asc') {
           return aStr.localeCompare(bStr)
         } else {
@@ -87,28 +87,28 @@ export const useOptionStore = defineStore('option', () => {
 
   const uniqueUnderlyings = computed(() => {
     const underlyings = new Map<string, string>()
-    
+
     data.value.forEach(option => {
       if (option.f331 && option.f333) {
         underlyings.set(option.f331, option.f333)
       }
     })
-    
+
     return Array.from(underlyings.entries())
-      .map(([code, name]) => ({ code, name }))
+      .map(([code, name]) => ({code, name}))
       .sort((a, b) => a.code.localeCompare(b.code))
   })
 
   const uniqueExpiryMonths = computed(() => {
     const months = new Set<string>()
-    
+
     data.value.forEach(option => {
       const month = (option.f301 + '').substring(0, 6)
       if (month && month.length === 6) {
         months.add(month)
       }
     })
-    
+
     return Array.from(months).sort()
   })
 
@@ -121,19 +121,19 @@ export const useOptionStore = defineStore('option', () => {
     try {
       const rawData = await fetchAllOptionData()
       console.log(`✅ Pinia Store: 获取到 ${rawData.length} 条原始数据`)
-      
+
       const formattedData = formatOptionData(rawData)
       console.log(`✅ Pinia Store: 格式化完成，处理了 ${formattedData.length} 条数据`)
-      
+
       // 按合约代码排序
       const sortedData = formattedData.sort((a, b) => {
         return a.f12.localeCompare(b.f12)
       })
       console.log(`✅ Pinia Store: 按合约代码排序完成`)
-      
+
       data.value = sortedData
       lastUpdateTime.value = new Date().toLocaleString('zh-CN')
-      
+
       return sortedData
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : '数据加载失败'
@@ -149,7 +149,7 @@ export const useOptionStore = defineStore('option', () => {
   }
 
   function updateFilters(newFilters: Partial<FilterOptions>) {
-    filters.value = { ...filters.value, ...newFilters }
+    filters.value = {...filters.value, ...newFilters}
   }
 
   function updateSort(newSortConfig: SortConfig) {
@@ -185,4 +185,4 @@ export const useOptionStore = defineStore('option', () => {
     updateSort,
     resetFilters
   }
-}) 
+})

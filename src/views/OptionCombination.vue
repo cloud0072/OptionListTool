@@ -12,7 +12,7 @@
             <div class="chart-header">
               <div class="header-left">
                 <el-icon class="title-icon">
-                  <TrendCharts />
+                  <TrendCharts/>
                 </el-icon>
                 <span>合约组合分析 - 损益分析图</span>
               </div>
@@ -20,7 +20,7 @@
                 <span class="data-count">可用数据: <el-text type="primary">{{ totalCount }}</el-text> 条</span>
               </div>
             </div>
-            <div ref="chartRef" class="profit-chart" />
+            <div ref="chartRef" class="profit-chart"/>
           </div>
         </div>
 
@@ -36,27 +36,27 @@
               <div class="filter-item">
                 <label class="filter-label">标的代码</label>
                 <el-select v-model="filters.underlying" placeholder="选择标的" clearable size="default"
-                  style="width: 100%;">
+                           style="width: 100%;">
                   <el-option v-for="underlying in underlyings" :key="underlying.code" :label="underlying.code"
-                    :value="underlying.code" />
+                             :value="underlying.code"/>
                 </el-select>
               </div>
 
               <div class="filter-item">
                 <label class="filter-label">期权类型</label>
                 <el-select v-model="filters.optionType" placeholder="选择类型" size="default" style="width: 100%;">
-                  <el-option label="全部类型" value="all" />
-                  <el-option label="认购期权" value="call" />
-                  <el-option label="认沽期权" value="put" />
+                  <el-option label="全部类型" value="all"/>
+                  <el-option label="认购期权" value="call"/>
+                  <el-option label="认沽期权" value="put"/>
                 </el-select>
               </div>
 
               <div class="filter-item">
                 <label class="filter-label">到期月份</label>
                 <el-select v-model="filters.expiryMonth" placeholder="选择月份" clearable size="default"
-                  style="width: 100%;">
+                           style="width: 100%;">
                   <el-option v-for="month in expiryMonths" :key="month" :label="formatExpiryMonth(month)"
-                    :value="month" />
+                             :value="month"/>
                 </el-select>
               </div>
             </div>
@@ -66,7 +66,7 @@
               <div class="contract-item">
                 <label class="contract-label">选择合约</label>
                 <el-select v-model="selectedContract" placeholder="选择合约" size="default" style="width: 100%;" filterable
-                  value-key="f12">
+                           value-key="f12">
                   <el-option v-for="option in filteredOptions" :key="option.f12" :label="option.f14" :value="option">
                     <div class="contract-option">
                       <div class="contract-name">{{ option.f14 }}</div>
@@ -84,14 +84,14 @@
                   <div class="param-item">
                     <label class="param-label">方向</label>
                     <el-select v-model="addForm.direction" size="default" style="width: 100%;">
-                      <el-option label="买入开仓" value="buy" />
-                      <el-option label="卖出开仓" value="sell" />
+                      <el-option label="买入开仓" value="buy"/>
+                      <el-option label="卖出开仓" value="sell"/>
                     </el-select>
                   </div>
                   <div class="param-item">
                     <label class="param-label">数量</label>
                     <el-input-number v-model="addForm.quantity" :min="1" :max="100" size="default" style="width: 100%;"
-                      controls-position="right" />
+                                     controls-position="right"/>
                   </div>
                 </div>
 
@@ -99,16 +99,16 @@
                   <div class="param-item full-width">
                     <label class="param-label">权利金</label>
                     <el-input-number v-model="addForm.premium" :precision="0" :step="1" :min="0" size="default"
-                      style="width: 100%;" controls-position="right" />
+                                     style="width: 100%;" controls-position="right"/>
                   </div>
                 </div>
               </div>
 
               <div class="add-actions">
                 <el-button type="primary" size="default" :disabled="!selectedContract" @click="addToPosition"
-                  style="width: 100%;">
+                           style="width: 100%;">
                   <el-icon>
-                    <Plus />
+                    <Plus/>
                   </el-icon>
                   添加到组合
                 </el-button>
@@ -127,29 +127,36 @@
             </div>
             <div class="header-right">
               <el-button size="default" :disabled="positions.length === 0" @click="clearPositions">
-                <el-icon><Delete /></el-icon>
+                <el-icon>
+                  <Delete/>
+                </el-icon>
                 清空组合
               </el-button>
               <el-button type="success" size="default" :disabled="positions.length === 0" @click="saveCombination">
-                <el-icon><Star /></el-icon>
+                <el-icon>
+                  <Star/>
+                </el-icon>
                 收藏组合
               </el-button>
               <el-button type="primary" size="default" @click="showImportDialog">
-                <el-icon><Download /></el-icon>
+                <el-icon>
+                  <Download/>
+                </el-icon>
                 导入组合
               </el-button>
             </div>
           </div>
 
           <div v-if="positions.length === 0" class="empty-state">
-            <el-empty description="暂无合约，请添加期权合约到组合" />
+            <el-empty description="暂无合约，请添加期权合约到组合"/>
           </div>
 
           <div v-else class="positions-content">
             <!-- 组合列表 -->
-            <el-table :data="positions" class="positions-table" size="default" show-summary :summary-method="getSummaries">
-              <el-table-column type="index" label="序号" width="60" align="center" />
-              <el-table-column prop="option.f14" label="合约名称" min-width="120" show-overflow-tooltip />
+            <el-table :data="positions" class="positions-table" size="default" show-summary
+                      :summary-method="getSummaries">
+              <el-table-column type="index" label="序号" width="60" align="center"/>
+              <el-table-column prop="option.f14" label="合约名称" min-width="120" show-overflow-tooltip/>
               <el-table-column label="行权价格" width="90" align="right">
                 <template #default="{ row }">
                   <el-text>{{ formatNumber(row.option.f161 / 1000, 3) }}</el-text>
@@ -215,11 +222,11 @@
     <!-- 导入组合对话框 -->
     <el-dialog v-model="importDialogVisible" title="导入收藏的组合" width="800px">
       <div v-if="savedCombinations.length === 0" class="empty-combinations">
-        <el-empty description="暂无收藏的组合" />
+        <el-empty description="暂无收藏的组合"/>
       </div>
       <div v-else>
         <el-table :data="savedCombinations" max-height="500">
-          <el-table-column prop="name" label="组合名称" min-width="200" />
+          <el-table-column prop="name" label="组合名称" min-width="200"/>
           <el-table-column label="合约数量" width="100" align="center">
             <template #default="{ row }">
               {{ row.positions.length }}
@@ -252,18 +259,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
-import { useOptionStore } from '@/stores/modules/option'
-import { formatNumber } from '@/utils/formatters'
+import {ref, computed, onMounted, onUnmounted, nextTick, watch} from 'vue'
+import {useOptionStore} from '@/stores/modules/option'
+import {formatNumber} from '@/utils/formatters'
 import {
   analyzeProfitLoss,
   isCallOption,
   calculateDaysToExpiry,
 } from '@/utils/optionCombination'
-import { OptionData, OptionPosition } from '@/types/option'
+import {OptionData, OptionPosition} from '@/types/option'
 import * as echarts from 'echarts'
-import { TrendCharts, Plus, View, Delete, Star, Download } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import {TrendCharts, Plus, View, Delete, Star, Download} from '@element-plus/icons-vue'
+import {ElMessage} from 'element-plus'
 
 // 使用期权数据store
 const optionStore = useOptionStore()
@@ -416,7 +423,7 @@ const clearPositions = () => {
 // 收藏组合功能
 const saveCombination = () => {
   if (positions.value.length === 0) return
-  
+
   // 保存期权合约代码、数量、买卖方向
   const combinationData = {
     id: Date.now().toString(),
@@ -428,11 +435,11 @@ const saveCombination = () => {
     })),
     createdAt: new Date().toISOString()
   }
-  
+
   const saved = JSON.parse(localStorage.getItem('optionCombinations') || '[]')
   saved.push(combinationData)
   localStorage.setItem('optionCombinations', JSON.stringify(saved))
-  
+
   ElMessage.success('组合已收藏')
 }
 
@@ -458,7 +465,7 @@ const deleteSavedCombination = (index: number) => {
 const importSingleCombination = (combination: any) => {
   // 清空当前组合
   positions.value = []
-  
+
   // 根据收藏的合约代码添加期权
   combination.positions.forEach((savedPos: any) => {
     // 从期权数据中找到对应的合约
@@ -473,7 +480,7 @@ const importSingleCombination = (combination: any) => {
       positions.value.push(position)
     }
   })
-  
+
   // 关闭对话框
   importDialogVisible.value = false
   ElMessage.success(`已导入组合：${combination.name}`)
@@ -512,7 +519,7 @@ const formatExpiryMonth = (month: string) => {
 
 // 合计行方法
 const getSummaries = (param: any) => {
-  const { columns } = param
+  const {columns} = param
   const sums: string[] = []
   columns.forEach((column: any, index: number) => {
     if (index === 0) {
@@ -574,7 +581,7 @@ const initChart = () => {
 const updateChart = () => {
   if (!chartInstance) return
 
-  const { points, inflectionPoints, maxProfit, maxLoss, priceRange } = profitLossAnalysis.value
+  const {points, inflectionPoints, maxProfit, maxLoss, priceRange} = profitLossAnalysis.value
 
   if (points.length === 0) {
     chartInstance.setOption({
@@ -587,8 +594,8 @@ const updateChart = () => {
           fontSize: 16
         }
       },
-      xAxis: { show: false },
-      yAxis: { show: false },
+      xAxis: {show: false},
+      yAxis: {show: false},
       series: []
     })
     return
@@ -764,7 +771,7 @@ watch(positions, () => {
   nextTick(() => {
     updateChart()
   })
-}, { deep: true })
+}, {deep: true})
 
 // 生命周期
 onMounted(async () => {
@@ -799,7 +806,7 @@ onUnmounted(() => {
 
   .main-content {
     flex: 1;
-    display: flex;  
+    display: flex;
     flex-direction: column;
     gap: 12px;
     overflow: hidden;

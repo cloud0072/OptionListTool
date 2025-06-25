@@ -12,11 +12,11 @@
               </el-text>
             </div>
           </div>
-          
+
           <!-- 右侧操作区域 -->
           <div class="header-actions">
             <!-- 筛选器组 -->
-            <div class="filters-group">              
+            <div class="filters-group">
               <el-select
                 v-model="localFilters.underlying"
                 placeholder="标的代码"
@@ -24,7 +24,7 @@
                 style="width: 140px;"
                 @change="updateFilters"
               >
-                <el-option label="全部标的" value="" />
+                <el-option label="全部标的" value=""/>
                 <el-option
                   v-for="underlying in uniqueUnderlyings"
                   :key="underlying.code"
@@ -40,9 +40,9 @@
                 style="width: 120px;"
                 @change="updateFilters"
               >
-                <el-option label="全部类型" value="all" />
-                <el-option label="认购期权" value="call" />
-                <el-option label="认沽期权" value="put" />
+                <el-option label="全部类型" value="all"/>
+                <el-option label="认购期权" value="call"/>
+                <el-option label="认沽期权" value="put"/>
               </el-select>
 
               <el-select
@@ -52,7 +52,7 @@
                 style="width: 120px;"
                 @change="updateFilters"
               >
-                <el-option label="全部月份" value="" />
+                <el-option label="全部月份" value=""/>
                 <el-option
                   v-for="month in uniqueExpiryMonths"
                   :key="month"
@@ -63,7 +63,7 @@
 
               <el-button size="default" @click="resetFilters">重置</el-button>
             </div>
-            
+
             <!-- 刷新按钮 -->
             <el-button type="primary" size="default" @click="loadData" :loading="loading" icon="Refresh">
               刷新数据
@@ -84,7 +84,7 @@
         />
 
         <div v-if="loading && data.length === 0" class="loading-container">
-          <el-loading text="正在加载期权数据，请稍候..." />
+          <el-loading text="正在加载期权数据，请稍候..."/>
         </div>
 
         <el-table
@@ -103,13 +103,13 @@
               <el-text class="code-text">{{ row.f12 }}</el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f14" label="合约名称" min-width="160" sortable="custom" show-overflow-tooltip>
             <template #default="{ row }">
               <el-text>{{ row.f14 }}</el-text>
             </template>
           </el-table-column>
-          
+
           <!-- 价格信息 -->
           <el-table-column prop="f2" label="最新价" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
@@ -118,7 +118,7 @@
               </el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f3" label="涨跌幅" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text :class="getPriceChangeClass(row.f3)" class="change-text">
@@ -126,20 +126,20 @@
               </el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f161" label="行权价" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text class="strike-text">{{ formatNumber(row.f161 / 1000, 3) }}</el-text>
             </template>
           </el-table-column>
-          
+
           <!-- 期权特有指标 -->
           <el-table-column prop="f249" label="隐含波动率" min-width="120" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text class="volatility-text">{{ formatPercent(row.f249 / 100, 2) }}</el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f250" label="折溢价率" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text :class="getPriceChangeClass(row.f250)" class="premium-text">
@@ -147,44 +147,44 @@
               </el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f298" label="时间价值" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text>{{ formatNumber(row.f298, 0) }}</el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f299" label="内在价值" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text>{{ formatNumber(row.f299, 0) }}</el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f300" label="理论价格" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text>{{ formatNumber(row.f300, 0) }}</el-text>
             </template>
           </el-table-column>
-          
+
           <!-- 希腊字母 -->
           <el-table-column prop="f325" label="Delta" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text class="greek-text">{{ formatNumber(row.f325 / 10000, 4) }}</el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f326" label="Gamma" min-width="90" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text class="greek-text">{{ formatNumber(row.f326 / 10000, 4) }}</el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f303" label="杠杆比率" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text>{{ formatNumber(row.f303 / 100, 2) }}</el-text>
             </template>
           </el-table-column>
-          
+
           <!-- 标的信息 -->
           <el-table-column prop="f334" label="标的价格" min-width="100" align="right" sortable="custom">
             <template #default="{ row }">
@@ -193,7 +193,7 @@
               </el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f335" label="标的涨跌幅" min-width="120" align="right" sortable="custom">
             <template #default="{ row }">
               <el-text :class="getPriceChangeClass(row.f335)">
@@ -201,7 +201,7 @@
               </el-text>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="f301" label="到期时间" min-width="100" sortable="custom">
             <template #default="{ row }">
               <el-text class="expire-text">{{ formatExpireDate(row.f301) }}</el-text>
@@ -210,7 +210,7 @@
         </el-table>
 
         <div v-else-if="!loading" class="no-data">
-          <el-empty description="暂无数据" />
+          <el-empty description="暂无数据"/>
         </div>
       </div>
     </el-card>
@@ -218,11 +218,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, nextTick, onUnmounted } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useOptionStore } from '@/stores'
-import { formatNumber, formatPercent, formatPriceChange, getPriceChangeClass } from '@/utils/formatters'
-import type { FilterOptions, SortConfig } from '@/types/option'
+import {ref, onMounted, computed, nextTick, onUnmounted} from 'vue'
+import {storeToRefs} from 'pinia'
+import {useOptionStore} from '@/stores'
+import {formatNumber, formatPercent, formatPriceChange, getPriceChangeClass} from '@/utils/formatters'
+import type {FilterOptions, SortConfig} from '@/types/option'
 
 const optionStore = useOptionStore()
 const {
@@ -262,10 +262,10 @@ const tableHeight = computed(() => {
   const alertHeight = error.value ? 60 : 0  // 错误提示高度
   const padding = 40  // 卡片内边距
   const cardBorder = 2  // 卡片边框
-  
+
   // 使用实际容器高度减去各部分高度
   const calculatedHeight = containerHeight.value - headerHeight - alertHeight - padding - cardBorder
-  
+
   // 最小高度限制
   return Math.max(calculatedHeight, 400)
 })
@@ -275,21 +275,21 @@ const sortedData = computed(() => {
   if (!sortConfig.value.key || !sortConfig.value.direction) {
     return filteredData.value
   }
-  
-  const { key, direction } = sortConfig.value
+
+  const {key, direction} = sortConfig.value
   return [...filteredData.value].sort((a, b) => {
     let aVal = a[key]
     let bVal = b[key]
-    
+
     // 处理数字类型的排序
     if (typeof aVal === 'number' && typeof bVal === 'number') {
       return direction === 'asc' ? aVal - bVal : bVal - aVal
     }
-    
+
     // 处理字符串类型的排序
     const aStr = String(aVal).toLowerCase()
     const bStr = String(bVal).toLowerCase()
-    
+
     if (direction === 'asc') {
       return aStr.localeCompare(bStr)
     } else {
@@ -310,9 +310,9 @@ const formatUpdateTime = (time: string) => {
   if (!time) return ''
   // 简化时间显示，只显示时分秒
   const date = new Date(time)
-  return date.toLocaleTimeString('zh-CN', { 
+  return date.toLocaleTimeString('zh-CN', {
     hour12: false,
-    hour: '2-digit', 
+    hour: '2-digit',
     minute: '2-digit',
     second: '2-digit'
   })
@@ -330,10 +330,10 @@ const formatExpireDate = (date: string | number) => {
 }
 
 // 处理表格排序
-const handleSortChange = ({ column, prop, order }: any) => {
+const handleSortChange = ({column, prop, order}: any) => {
   if (order === null) {
     // 取消排序
-    sortConfig.value = { key: null, direction: null }
+    sortConfig.value = {key: null, direction: null}
   } else {
     sortConfig.value = {
       key: prop as keyof typeof data.value[0],
@@ -376,10 +376,10 @@ onMounted(async () => {
   // 初始化容器高度
   await nextTick()
   updateContainerHeight()
-  
+
   // 监听窗口大小变化
   window.addEventListener('resize', handleResize)
-  
+
   // 加载数据
   loadData()
 })
@@ -394,10 +394,10 @@ onUnmounted(() => {
 .option-list {
   height: calc(100vh - 60px - 40px);
   box-sizing: border-box;
-  
+
   .el-card {
     height: 100%;
-    
+
     :deep(.el-card__body) {
       height: calc(100% - 70px);
       padding: 0;
@@ -411,18 +411,18 @@ onUnmounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    
+
     .title-section {
       display: flex;
       align-items: center;
       gap: 16px;
-      
+
       .page-title {
         font-size: 18px;
         font-weight: 600;
         color: #303133;
       }
-      
+
       .stats-info {
         .el-text {
           background-color: #f0f9ff;
@@ -434,12 +434,12 @@ onUnmounted(() => {
         }
       }
     }
-    
+
     .header-actions {
       display: flex;
       align-items: center;
       gap: 16px;
-      
+
       .filters-group {
         display: flex;
         align-items: center;
@@ -457,10 +457,10 @@ onUnmounted(() => {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    
+
     .el-table {
       flex: 1;
-      
+
       :deep(.el-table__header-wrapper) {
         .el-table__header {
           th {
@@ -468,13 +468,13 @@ onUnmounted(() => {
             font-weight: 600;
             font-size: 14px;
             color: #303133;
-            
+
             .cell {
               padding: 8px 12px;
               white-space: nowrap;
               overflow: hidden;
               text-overflow: ellipsis;
-              
+
               // 确保排序图标和文本在一行
               .caret-wrapper {
                 // display: inline-block;
@@ -482,7 +482,7 @@ onUnmounted(() => {
                 margin-left: 4px;
                 // height: 24px;
                 width: 24px;
-                
+
                 .sort-caret {
                   &.ascending,
                   &.descending {
@@ -495,13 +495,13 @@ onUnmounted(() => {
           }
         }
       }
-      
+
       :deep(.el-table__body-wrapper) {
         .el-table__body {
           td {
             padding: 8px 0;
             font-size: 13px;
-            
+
             .cell {
               padding: 0 12px;
               line-height: 1.4;
@@ -525,60 +525,60 @@ onUnmounted(() => {
     justify-content: center;
     min-height: 400px;
   }
-  
+
   // 字段样式
   .code-text {
     font-family: 'Consolas', 'Monaco', monospace;
     font-weight: 600;
     color: #409eff;
   }
-  
+
   .price-text {
     font-weight: 600;
     font-size: 14px;
   }
-  
+
   .change-text {
     font-weight: 600;
     font-size: 13px;
   }
-  
+
   .strike-text {
     font-weight: 500;
     color: #606266;
   }
-  
+
   .volatility-text {
     color: #e6a23c;
     font-weight: 500;
   }
-  
+
   .premium-text {
     font-weight: 500;
   }
-  
+
   .greek-text {
     font-size: 12px;
     color: #909399;
     font-family: 'Consolas', 'Monaco', monospace;
   }
-  
+
   .underlying-code {
     font-family: 'Consolas', 'Monaco', monospace;
     color: #67c23a;
     font-weight: 500;
   }
-  
+
   .expire-text {
     font-size: 12px;
     color: #909399;
   }
-  
+
   // 涨跌颜色
   :deep(.rise) {
     color: #f56565 !important;
   }
-  
+
   :deep(.fall) {
     color: #48bb78 !important;
   }
@@ -595,7 +595,7 @@ onUnmounted(() => {
           }
         }
       }
-      
+
       .header-actions {
         .filters-group {
           .el-select {
@@ -606,4 +606,4 @@ onUnmounted(() => {
     }
   }
 }
-</style> 
+</style>

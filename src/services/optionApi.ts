@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { OptionApiResponse, OptionData } from '@/types/option';
+import {OptionApiResponse, OptionData} from '@/types/option';
 
 // 东方财富期权API基础URL
 const BASE_URL = 'https://push2.eastmoney.com/api/qt/clist/get';
@@ -64,7 +64,7 @@ export async function fetchAllOptionData(): Promise<OptionData[]> {
 
       // 并发请求所有页面
       const responses = await Promise.all(promises);
-      
+
       // 合并所有数据
       responses.forEach(response => {
         const data = Object.values(response.data.diff);
@@ -104,4 +104,4 @@ export function formatOptionData(data: OptionData[]): OptionData[] {
     f336: Number(item.f336) || 0,
     f337: Number(item.f337) || 0,
   }));
-} 
+}

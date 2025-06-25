@@ -4,7 +4,7 @@
     <div class="chart-container">
       <svg :width="width" :height="height" class="chart-svg">
         <!-- 背景 -->
-        <rect :width="width" :height="height" fill="white" />
+        <rect :width="width" :height="height" fill="white"/>
 
         <!-- 网格线 -->
         <g v-for="ratio in [0, 0.25, 0.5, 0.75, 1]" :key="ratio">
@@ -87,11 +87,11 @@
         </text>
 
         <!-- Y轴标签 -->
-        <text 
-          x="15" 
-          :y="height / 2" 
-          text-anchor="middle" 
-          font-size="12" 
+        <text
+          x="15"
+          :y="height / 2"
+          text-anchor="middle"
+          font-size="12"
           fill="#666"
           :transform="`rotate(-90, 15, ${height / 2})`"
         >
@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import {computed, ref} from 'vue'
 
 interface Props {
   title: string
@@ -148,7 +148,7 @@ const props = withDefaults(defineProps<Props>(), {
 // 图表尺寸设置
 const width = 400
 const height = 250
-const margin = { top: 20, right: 20, bottom: 40, left: 50 }
+const margin = {top: 20, right: 20, bottom: 40, left: 50}
 const chartWidth = width - margin.left - margin.right
 const chartHeight = height - margin.top - margin.bottom
 
@@ -197,7 +197,7 @@ const chartData = computed(() => {
         break
     }
 
-    data.push({ x: price, y: profitLoss })
+    data.push({x: price, y: profitLoss})
   }
   return data
 })
@@ -205,7 +205,7 @@ const chartData = computed(() => {
 // 单一期权损益计算
 const calculateSingleOptionPL = (price: number) => {
   let profitLoss = 0
-  
+
   if (props.optionType === 'call') {
     const intrinsicValue = Math.max(0, price - props.strikePrice)
     if (props.position === 'long') {
@@ -221,7 +221,7 @@ const calculateSingleOptionPL = (price: number) => {
       profitLoss = props.premium - intrinsicValue
     }
   }
-  
+
   return profitLoss
 }
 
@@ -232,10 +232,10 @@ const calculateBullSpreadPL = (price: number) => {
   const highStrike = props.strikePrices[1] || 3.2
   const lowPremium = props.premiums[0] || 0.15
   const highPremium = props.premiums[1] || 0.05
-  
+
   const lowCallPL = Math.max(0, price - lowStrike) - lowPremium  // 买入低行权价认购
   const highCallPL = highPremium - Math.max(0, price - highStrike)  // 卖出高行权价认购
-  
+
   return lowCallPL + highCallPL
 }
 
@@ -246,10 +246,10 @@ const calculateBearSpreadPL = (price: number) => {
   const highStrike = props.strikePrices[1] || 3.2
   const lowPremium = props.premiums[0] || 0.05
   const highPremium = props.premiums[1] || 0.15
-  
+
   const lowPutPL = lowPremium - Math.max(0, lowStrike - price)  // 卖出低行权价认沽
   const highPutPL = Math.max(0, highStrike - price) - highPremium  // 买入高行权价认沽
-  
+
   return lowPutPL + highPutPL
 }
 
@@ -262,11 +262,11 @@ const calculateButterflyPL = (price: number) => {
   const lowPremium = props.premiums[0] || 0.25
   const midPremium = props.premiums[1] || 0.1
   const highPremium = props.premiums[2] || 0.02
-  
+
   const lowCallPL = Math.max(0, price - lowStrike) - lowPremium  // 买入低行权价认购
   const midCallPL = 2 * (midPremium - Math.max(0, price - midStrike))  // 卖出2张中行权价认购
   const highCallPL = Math.max(0, price - highStrike) - highPremium  // 买入高行权价认购
-  
+
   return lowCallPL + midCallPL + highCallPL
 }
 
@@ -277,17 +277,17 @@ const calculateIronCondorPL = (price: number) => {
   const lowCallStrike = props.strikePrices[1] || 2.9
   const highCallStrike = props.strikePrices[2] || 3.1
   const highPutStrike = props.strikePrices[3] || 3.3
-  
+
   const lowPutPremium = props.premiums[0] || 0.02
   const lowCallPremium = props.premiums[1] || 0.08
   const highCallPremium = props.premiums[2] || 0.08
   const highPutPremium = props.premiums[3] || 0.02
-  
+
   const lowPutPL = lowPutPremium - Math.max(0, lowPutStrike - price)  // 卖出低行权价认沽
   const veryLowPutPL = Math.max(0, lowPutStrike - 0.2 - price) - 0.01  // 买入更低行权价认沽
   const highCallPL = highCallPremium - Math.max(0, price - highCallStrike)  // 卖出高行权价认购
   const veryHighCallPL = Math.max(0, price - (highPutStrike)) - 0.01  // 买入更高行权价认购
-  
+
   return lowPutPL + veryLowPutPL + highCallPL + veryHighCallPL
 }
 
@@ -297,10 +297,10 @@ const calculateStraddlePL = (price: number) => {
   const strike = props.strikePrices[0] || 3.0
   const callPremium = props.premiums[0] || 0.1
   const putPremium = props.premiums[1] || 0.1
-  
+
   const callPL = Math.max(0, price - strike) - callPremium  // 买入认购期权
   const putPL = Math.max(0, strike - price) - putPremium   // 买入认沽期权
-  
+
   return callPL + putPL
 }
 
@@ -326,11 +326,11 @@ const breakEvenY = computed(() => yScale(0))
 // 计算盈亏平衡点
 const breakEvenPoints = computed(() => {
   const points: number[] = []
-  
+
   for (let i = 0; i < chartData.value.length - 1; i++) {
     const current = chartData.value[i]
     const next = chartData.value[i + 1]
-    
+
     // 检查是否跨越零轴
     if ((current.y <= 0 && next.y >= 0) || (current.y >= 0 && next.y <= 0)) {
       // 线性插值计算交点
@@ -339,7 +339,7 @@ const breakEvenPoints = computed(() => {
       points.push(breakEvenX)
     }
   }
-  
+
   return points
 })
 
@@ -376,29 +376,29 @@ const strategyDescription = computed(() => {
 .profit-loss-chart {
   margin-bottom: 24px;
   text-align: center;
-  
+
   .chart-title {
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 16px;
     color: #303133;
   }
-  
+
   .chart-container {
     display: flex;
     justify-content: center;
     margin-bottom: 8px;
   }
-  
+
   .chart-svg {
     border: 1px solid #ddd;
     border-radius: 4px;
   }
-  
+
   .chart-info {
     font-size: 12px;
     color: #909399;
     margin: 8px 0 0;
   }
 }
-</style> 
+</style>

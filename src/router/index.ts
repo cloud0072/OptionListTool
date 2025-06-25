@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {createRouter, createWebHistory} from 'vue-router'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -17,7 +17,7 @@ const router = createRouter({
     },
     {
       path: '/list',
-      name: 'OptionList', 
+      name: 'OptionList',
       component: () => import('@/views/OptionList.vue'),
       meta: {
         title: '期权列表'
@@ -51,4 +51,4 @@ router.beforeEach((to, _from, next) => {
   next()
 })
 
-export default router 
+export default router

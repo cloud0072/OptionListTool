@@ -122,7 +122,7 @@
           <p class="content-text">
             ETF期权是以交易型开放式指数基金（ETF）为标的物的期权合约。期权是一种金融衍生品，赋予持有者在特定时间内以特定价格买入或卖出标的资产的权利，但不是义务。
           </p>
-          
+
           <h4 class="content-subtitle">期权基本要素：</h4>
           <ul class="content-list">
             <li><strong>标的资产</strong>：ETF基金份额</li>
@@ -183,8 +183,8 @@
           </p>
 
           <el-table :data="accountRequirements" class="content-table">
-            <el-table-column prop="item" label="项目" width="150" />
-            <el-table-column prop="requirement" label="要求" />
+            <el-table-column prop="item" label="项目" width="150"/>
+            <el-table-column prop="requirement" label="要求"/>
           </el-table>
 
           <el-alert
@@ -205,17 +205,17 @@
           </p>
 
           <el-table :data="etfOptions" class="content-table">
-            <el-table-column prop="name" label="期权名称" width="150" />
-            <el-table-column prop="code" label="标的代码" width="100" />
-            <el-table-column prop="exchange" label="交易所" width="100" />
-            <el-table-column prop="underlying" label="标的ETF" />
+            <el-table-column prop="name" label="期权名称" width="150"/>
+            <el-table-column prop="code" label="标的代码" width="100"/>
+            <el-table-column prop="exchange" label="交易所" width="100"/>
+            <el-table-column prop="underlying" label="标的ETF"/>
           </el-table>
         </div>
 
         <!-- 交易时间与费用 -->
         <div id="trading-time" class="subsection">
           <h3 class="subsection-title">交易时间与费用</h3>
-          
+
           <h4 class="content-subtitle">交易时间：</h4>
           <ul class="content-list">
             <li><strong>交易日</strong>：周一至周五（法定节假日除外）</li>
@@ -226,9 +226,9 @@
 
           <h4 class="content-subtitle">交易费用：</h4>
           <el-table :data="tradingFees" class="content-table">
-            <el-table-column prop="feeType" label="费用类型" width="150" />
-            <el-table-column prop="amount" label="费用标准" width="120" />
-            <el-table-column prop="description" label="说明" />
+            <el-table-column prop="feeType" label="费用类型" width="150"/>
+            <el-table-column prop="amount" label="费用标准" width="120"/>
+            <el-table-column prop="description" label="说明"/>
           </el-table>
         </div>
       </section>
@@ -300,7 +300,7 @@
           <p class="content-text">
             牛市价差策略适用于预期标的资产价格温和上涨的市场环境。该策略通过同时买入和卖出不同行权价的期权来构建。
           </p>
-          
+
           <h4 class="content-subtitle">认购牛市价差：</h4>
           <ul class="content-list">
             <li>买入低行权价认购期权</li>
@@ -325,7 +325,7 @@
           <p class="content-text">
             熊市价差策略适用于预期标的资产价格温和下跌的市场环境。
           </p>
-          
+
           <h4 class="content-subtitle">认沽熊市价差：</h4>
           <ul class="content-list">
             <li>买入高行权价认沽期权</li>
@@ -350,7 +350,7 @@
           <p class="content-text">
             蝶式组合策略适用于预期标的资产价格在到期时接近中间行权价的情况。该策略具有有限的盈利和亏损。
           </p>
-          
+
           <h4 class="content-subtitle">认购蝶式组合：</h4>
           <ul class="content-list">
             <li>买入1张低行权价认购期权</li>
@@ -375,7 +375,7 @@
           <p class="content-text">
             铁鹰组合策略是一种中性策略，适用于预期标的资产价格在一定区间内波动的市场环境。
           </p>
-          
+
           <h4 class="content-subtitle">铁鹰组合构成：</h4>
           <ul class="content-list">
             <li>卖出低行权价认沽期权</li>
@@ -400,7 +400,7 @@
           <p class="content-text">
             跨式组合策略适用于预期标的资产价格将出现大幅波动，但方向不确定的市场环境。
           </p>
-          
+
           <h4 class="content-subtitle">长跨式组合：</h4>
           <ul class="content-list">
             <li>买入认购期权</li>
@@ -425,7 +425,7 @@
           <p class="content-text">
             波动率策略主要利用隐含波动率与历史波动率、预期波动率之间的差异来获利。
           </p>
-          
+
           <h4 class="content-subtitle">常见波动率策略：</h4>
           <ul class="content-list">
             <li><strong>买入波动率</strong>：当隐含波动率低估时，买入期权</li>
@@ -441,7 +441,7 @@
           <p class="content-text">
             套利策略通过利用市场中的价格差异来获得无风险收益。
           </p>
-          
+
           <h4 class="content-subtitle">主要套利机会：</h4>
           <ul class="content-list">
             <li><strong>平价套利</strong>：利用认购认沽平价关系</li>
@@ -462,7 +462,7 @@
           <p class="content-text">
             波动率是期权价格的核心影响因素，有效管理波动率风险至关重要。
           </p>
-          
+
           <h4 class="content-subtitle">风险管理要点：</h4>
           <ul class="content-list">
             <li>密切关注隐含波动率的变化</li>
@@ -478,7 +478,7 @@
           <p class="content-text">
             在横盘整理的市场环境中，需要采用特定的策略来应对时间价值衰减。
           </p>
-          
+
           <h4 class="content-subtitle">适用策略：</h4>
           <ul class="content-list">
             <li><strong>卖出跨式组合</strong>：收取时间价值</li>
@@ -494,7 +494,7 @@
           <p class="content-text">
             期权交易的风险控制是成功投资的关键，需要建立完善的风险管理体系。
           </p>
-          
+
           <h4 class="content-subtitle">核心风险控制措施：</h4>
           <ul class="content-list">
             <li><strong>仓位管理</strong>：合理控制单一品种和总体仓位</li>
@@ -519,20 +519,20 @@
       <section class="content-section">
         <h2 class="section-title">股票与期权投资对比</h2>
         <el-table :data="comparisonData" class="content-table">
-          <el-table-column prop="aspect" label="对比方面" width="120" />
-          <el-table-column prop="stock" label="股票投资" />
-          <el-table-column prop="option" label="期权投资" />
+          <el-table-column prop="aspect" label="对比方面" width="120"/>
+          <el-table-column prop="stock" label="股票投资"/>
+          <el-table-column prop="option" label="期权投资"/>
         </el-table>
       </section>
     </div>
 
     <!-- 返回顶部按钮 -->
-    <el-backtop :right="50" :bottom="50" />
+    <el-backtop :right="50" :bottom="50"/>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import {ref, onMounted, onUnmounted} from 'vue'
 import ProfitLossChart from '@/components/charts/ProfitLossChart.vue'
 
 // 当前激活的章节
@@ -542,7 +542,7 @@ const activeSection = ref('')
 const scrollToSection = (sectionId: string) => {
   const element = document.getElementById(sectionId)
   if (element) {
-    element.scrollIntoView({ behavior: 'smooth' })
+    element.scrollIntoView({behavior: 'smooth'})
     activeSection.value = sectionId
   }
 }
@@ -557,7 +557,7 @@ const handleScroll = () => {
     if (element) {
       const offsetTop = element.offsetTop - 100
       const offsetBottom = offsetTop + element.offsetHeight
-      
+
       if (scrollTop >= offsetTop && scrollTop < offsetBottom) {
         activeSection.value = sectionId
         break
@@ -578,38 +578,38 @@ onUnmounted(() => {
 
 // 数据定义
 const etfOptions = [
-  { name: '50ETF期权', code: '510050', exchange: '上交所', underlying: '上证50ETF' },
-  { name: '300ETF期权', code: '510300', exchange: '上交所', underlying: '沪深300ETF' },
-  { name: '500ETF期权', code: '510500', exchange: '上交所', underlying: '中证500ETF' },
-  { name: '科创50ETF期权', code: '588000', exchange: '上交所', underlying: '科创50ETF' },
-  { name: '创业板ETF期权', code: '159915', exchange: '深交所', underlying: '创业板ETF' },
-  { name: '中证500ETF期权', code: '159922', exchange: '深交所', underlying: '中证500ETF' },
-  { name: '深100ETF期权', code: '159901', exchange: '深交所', underlying: '深100ETF' },
+  {name: '50ETF期权', code: '510050', exchange: '上交所', underlying: '上证50ETF'},
+  {name: '300ETF期权', code: '510300', exchange: '上交所', underlying: '沪深300ETF'},
+  {name: '500ETF期权', code: '510500', exchange: '上交所', underlying: '中证500ETF'},
+  {name: '科创50ETF期权', code: '588000', exchange: '上交所', underlying: '科创50ETF'},
+  {name: '创业板ETF期权', code: '159915', exchange: '深交所', underlying: '创业板ETF'},
+  {name: '中证500ETF期权', code: '159922', exchange: '深交所', underlying: '中证500ETF'},
+  {name: '深100ETF期权', code: '159901', exchange: '深交所', underlying: '深100ETF'},
 ]
 
 const accountRequirements = [
-  { item: '资产要求', requirement: '申请开户前20个交易日日均托管资产≥50万元' },
-  { item: '投资经验', requirement: '具备融资融券业务参与资格或金融期货交易经历' },
-  { item: '风险承受能力', requirement: '风险承受能力等级为C4（积极型）及以上' },
-  { item: '知识测试', requirement: '通过期权基础知识测试，成绩不低于90分' },
-  { item: '模拟交易', requirement: '具有累计10个交易日、20笔以上的期权模拟交易经历' },
-  { item: '诚信记录', requirement: '无严重不良诚信记录和法律法规禁止情形' },
+  {item: '资产要求', requirement: '申请开户前20个交易日日均托管资产≥50万元'},
+  {item: '投资经验', requirement: '具备融资融券业务参与资格或金融期货交易经历'},
+  {item: '风险承受能力', requirement: '风险承受能力等级为C4（积极型）及以上'},
+  {item: '知识测试', requirement: '通过期权基础知识测试，成绩不低于90分'},
+  {item: '模拟交易', requirement: '具有累计10个交易日、20笔以上的期权模拟交易经历'},
+  {item: '诚信记录', requirement: '无严重不良诚信记录和法律法规禁止情形'},
 ]
 
 const tradingFees = [
-  { feeType: '开仓手续费', amount: '1.7元/张', description: '买入开仓或卖出开仓' },
-  { feeType: '平仓手续费', amount: '1.7元/张', description: '买入平仓或卖出平仓' },
-  { feeType: '行权手续费', amount: '1.7元/张', description: '期权到期行权' },
-  { feeType: '履约手续费', amount: '0.6元/千股', description: '义务方履约交割' },
+  {feeType: '开仓手续费', amount: '1.7元/张', description: '买入开仓或卖出开仓'},
+  {feeType: '平仓手续费', amount: '1.7元/张', description: '买入平仓或卖出平仓'},
+  {feeType: '行权手续费', amount: '1.7元/张', description: '期权到期行权'},
+  {feeType: '履约手续费', amount: '0.6元/千股', description: '义务方履约交割'},
 ]
 
 const comparisonData = [
-  { aspect: '投资门槛', stock: '无特殊要求', option: '需要50万资产及相关经验' },
-  { aspect: '收益特点', stock: '价格涨跌获得收益', option: '时间价值+内在价值收益' },
-  { aspect: '风险程度', stock: '价格波动风险', option: '权利金损失+时间价值风险' },
-  { aspect: '投资策略', stock: '买入持有为主', option: '多种组合策略灵活运用' },
-  { aspect: '杠杆效应', stock: '无杠杆', option: '具有杠杆放大效应' },
-  { aspect: '时间因素', stock: '无时间限制', option: '有到期时间限制' },
+  {aspect: '投资门槛', stock: '无特殊要求', option: '需要50万资产及相关经验'},
+  {aspect: '收益特点', stock: '价格涨跌获得收益', option: '时间价值+内在价值收益'},
+  {aspect: '风险程度', stock: '价格波动风险', option: '权利金损失+时间价值风险'},
+  {aspect: '投资策略', stock: '买入持有为主', option: '多种组合策略灵活运用'},
+  {aspect: '杠杆效应', stock: '无杠杆', option: '具有杠杆放大效应'},
+  {aspect: '时间因素', stock: '无时间限制', option: '有到期时间限制'},
 ]
 </script>
 
@@ -617,7 +617,7 @@ const comparisonData = [
 .option-guide {
   display: flex;
   min-height: calc(100vh - 60px);
-  
+
   // 左侧边栏
   .guide-sidebar {
     position: fixed;
@@ -629,48 +629,48 @@ const comparisonData = [
     border-right: 1px solid #e4e7ed;
     overflow-y: auto;
     z-index: 100;
-    
+
     .sidebar-content {
       padding: 24px;
     }
-    
+
     .sidebar-title {
       font-size: 18px;
       font-weight: 600;
       margin-bottom: 20px;
       color: #303133;
     }
-    
+
     .nav-menu {
       .nav-item {
         padding: 8px 12px;
         cursor: pointer;
         border-radius: 4px;
         transition: all 0.3s;
-        
+
         &:hover {
           background-color: rgba(64, 158, 255, 0.1);
           color: #409eff;
         }
-        
+
         &.active {
           background-color: rgba(64, 158, 255, 0.1);
           color: #409eff;
           font-weight: 600;
         }
       }
-      
+
       .main-nav {
         font-size: 15px;
         font-weight: 600;
         margin-top: 8px;
         margin-bottom: 4px;
       }
-      
+
       .sub-nav {
         margin-left: 16px;
         margin-bottom: 8px;
-        
+
         .sub-nav-item {
           font-size: 13px;
           color: #606266;
@@ -679,42 +679,42 @@ const comparisonData = [
       }
     }
   }
-  
+
   // 右侧内容区
   .guide-content {
     flex: 1;
     margin-left: 280px;
     padding: 32px 64px;
     background-color: white;
-    
+
     // 页面标题
     .page-header {
       text-align: center;
       margin-bottom: 40px;
-      
+
       .page-title {
         font-size: 32px;
         font-weight: 700;
         color: #303133;
         margin-bottom: 16px;
       }
-      
+
       .page-subtitle {
         font-size: 18px;
         color: #606266;
         margin-bottom: 8px;
       }
-      
+
       .page-info {
         font-size: 14px;
         color: #909399;
       }
     }
-    
+
     // 内容章节
     .content-section {
       margin-bottom: 48px;
-      
+
       .section-title {
         font-size: 24px;
         font-weight: 600;
@@ -723,35 +723,35 @@ const comparisonData = [
         padding-bottom: 8px;
         border-bottom: 2px solid #409eff;
       }
-      
+
       .subsection {
         margin-bottom: 32px;
-        
+
         .subsection-title {
           font-size: 20px;
           font-weight: 600;
           color: #303133;
           margin-bottom: 16px;
         }
-        
+
         .content-subtitle {
           font-size: 16px;
           font-weight: 600;
           color: #409eff;
           margin: 20px 0 12px;
         }
-        
+
         .content-text {
           font-size: 14px;
           line-height: 1.6;
           color: #606266;
           margin-bottom: 16px;
         }
-        
+
         .content-list {
           padding-left: 20px;
           margin-bottom: 16px;
-          
+
           li {
             font-size: 14px;
             line-height: 1.6;
@@ -761,17 +761,17 @@ const comparisonData = [
         }
       }
     }
-    
+
     // 表格样式
     .content-table {
       margin: 20px 0;
       width: 100%;
     }
-    
+
     // 图表容器
     .charts-container {
       margin: 24px 0;
-      
+
       .chart-row {
         display: flex;
         justify-content: space-around;
@@ -788,7 +788,7 @@ const comparisonData = [
     .guide-sidebar {
       width: 240px;
     }
-    
+
     .guide-content {
       margin-left: 240px;
       padding: 24px 32px;
@@ -799,18 +799,18 @@ const comparisonData = [
 @media (max-width: 768px) {
   .option-guide {
     flex-direction: column;
-    
+
     .guide-sidebar {
       position: relative;
       width: 100%;
       height: auto;
       top: 0;
     }
-    
+
     .guide-content {
       margin-left: 0;
       padding: 20px;
-      
+
       .charts-container {
         .chart-row {
           flex-direction: column;
@@ -820,4 +820,4 @@ const comparisonData = [
     }
   }
 }
-</style> 
+</style>

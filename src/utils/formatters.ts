@@ -87,7 +87,7 @@ export function isPutOption(contractName: string): boolean {
  */
 export function formatDate(dateStr: string): string {
   if (!dateStr) return '--';
-  
+
   try {
     const date = new Date(dateStr);
     // 检查日期是否有效
@@ -107,7 +107,7 @@ export function formatDate(dateStr: string): string {
  */
 export function extractExpiryMonth(dateStr: string): string {
   if (!dateStr) return '';
-  
+
   try {
     // 提取YYYY-MM部分
     const match = dateStr.match(/^(20\d{4})/);
@@ -124,14 +124,14 @@ export function extractExpiryMonth(dateStr: string): string {
  */
 export function getUniqueExpiryMonths(optionData: any[]): string[] {
   const months = new Set<string>();
-  
+
   optionData.forEach(option => {
     const month = extractExpiryMonth(option.f301 + '');
     if (month) {
       months.add(month);
     }
   });
-  
+
   return Array.from(months).sort();
 }
 
@@ -140,16 +140,16 @@ export function getUniqueExpiryMonths(optionData: any[]): string[] {
  * @param optionData 期权数据数组
  * @returns 排序后的标的代码数组，包含代码和名称
  */
-export function getUniqueUnderlyings(optionData: any[]): Array<{code: string, name: string}> {
+export function getUniqueUnderlyings(optionData: any[]): Array<{ code: string, name: string }> {
   const underlyings = new Map<string, string>();
-  
+
   optionData.forEach(option => {
     if (option.f331 && option.f333) {
       underlyings.set(option.f331, option.f333);
     }
   });
-  
+
   return Array.from(underlyings.entries())
-    .map(([code, name]) => ({ code, name }))
+    .map(([code, name]) => ({code, name}))
     .sort((a, b) => a.code.localeCompare(b.code));
-} 
+}
