@@ -131,14 +131,17 @@
                 <span>当前组合 ({{ positions.length }})</span>
               </div>
               <div class="header-right">
-                <el-checkbox v-model="showFavorites" size="default" @change="handleFavoriteChange">
-                  收藏
-                </el-checkbox>
-                <el-button type="primary" size="default" :disabled="positions.length === 0" @click="viewCombination">
-                  <el-icon>
-                    <View />
-                  </el-icon>
-                  查看 ({{ positions.length }})
+                <el-button size="default" :disabled="positions.length === 0" @click="clearPositions">
+                  <el-icon><Delete /></el-icon>
+                  清空组合
+                </el-button>
+                <el-button type="success" size="default" :disabled="positions.length === 0" @click="saveCombination">
+                  <el-icon><Star /></el-icon>
+                  收藏组合
+                </el-button>
+                <el-button type="primary" size="default" @click="showImportDialog">
+                  <el-icon><Download /></el-icon>
+                  导入组合
                 </el-button>
               </div>
             </div>
@@ -150,16 +153,9 @@
 
           <div v-else class="positions-content">
             <!-- 组合列表 -->
-            <el-table :data="positions" class="positions-table" size="default" max-height="150">
+            <el-table :data="positions" class="positions-table" size="default" max-height="150" show-summary :summary-method="getSummaries">
               <el-table-column type="index" label="序号" width="60" align="center" />
               <el-table-column prop="option.f14" label="合约名称" min-width="120" show-overflow-tooltip />
-              <el-table-column label="数量" width="80" align="center">
-                <template #default="{ row }">
-                  <el-tag :type="row.quantity > 0 ? 'success' : 'danger'" size="small">
-                    {{ row.quantity > 0 ? '买入' : '卖出' }} {{ Math.abs(row.quantity) }}
-                  </el-tag>
-                </template>
-              </el-table-column>
               <el-table-column label="行权价格" width="90" align="right">
                 <template #default="{ row }">
                   <el-text>{{ formatNumber(row.option.f161 / 1000, 3) }}</el-text>
@@ -168,6 +164,18 @@
               <el-table-column label="合约价格" width="90" align="right">
                 <template #default="{ row }">
                   <el-text>{{ formatNumber(row.premium, 0) }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="买卖方向" width="80" align="center">
+                <template #default="{ row }">
+                  <el-tag :type="row.quantity > 0 ? 'success' : 'danger'" size="small">
+                    {{ row.quantity > 0 ? '买入' : '卖出' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="数量" width="60" align="center">
+                <template #default="{ row }">
+                  <el-text>{{ Math.abs(row.quantity) }}</el-text>
                 </template>
               </el-table-column>
               <el-table-column label="合约价值" width="90" align="right">
@@ -209,6 +217,44 @@
         </el-card>
       </div>
     </div>
+
+    <!-- 导入组合对话框 -->
+    <el-dialog v-model="importDialogVisible" title="导入收藏的组合" width="600px">
+      <div v-if="savedCombinations.length === 0" class="empty-combinations">
+        <el-empty description="暂无收藏的组合" />
+      </div>
+      <div v-else>
+        <el-table :data="savedCombinations" @selection-change="handleSelectionChange" max-height="400">
+          <el-table-column type="selection" width="55" />
+          <el-table-column prop="name" label="组合名称" min-width="150" />
+          <el-table-column label="合约数量" width="100" align="center">
+            <template #default="{ row }">
+              {{ row.positions.length }}
+            </template>
+          </el-table-column>
+          <el-table-column label="创建时间" width="180">
+            <template #default="{ row }">
+              {{ new Date(row.createdAt).toLocaleString() }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="100" align="center">
+            <template #default="{ row, $index }">
+              <el-button type="danger" size="small" text @click="deleteSavedCombination($index)">
+                删除
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="importDialogVisible = false">取消</el-button>
+          <el-button type="primary" :disabled="selectedCombinations.length === 0" @click="importCombination">
+            导入选中组合
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -223,7 +269,7 @@ import {
 } from '@/utils/optionCombination'
 import { OptionData, OptionPosition } from '@/types/option'
 import * as echarts from 'echarts'
-import { TrendCharts, Plus, View } from '@element-plus/icons-vue'
+import { TrendCharts, Plus, View, Delete, Star, Download } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 // 使用期权数据store
@@ -233,7 +279,9 @@ const optionStore = useOptionStore()
 const chartRef = ref<HTMLElement>()
 const selectedContract = ref<OptionData | null>(null)
 const positions = ref<OptionPosition[]>([])
-const showFavorites = ref(false)
+const importDialogVisible = ref(false)
+const savedCombinations = ref<any[]>([])
+const selectedCombinations = ref<any[]>([])
 
 // 筛选条件
 const filters = ref({
@@ -313,6 +361,22 @@ const profitLossAnalysis = computed(() => {
   return analyzeProfitLoss(positions.value)
 })
 
+// 合计计算
+const totalQuantity = computed(() => {
+  return positions.value.reduce((sum, pos) => sum + Math.abs(pos.quantity), 0)
+})
+
+const totalContractValue = computed(() => {
+  return positions.value.reduce((sum, pos) => sum + calculateContractValue(pos), 0)
+})
+
+const totalDelta = computed(() => {
+  return positions.value.reduce((sum, pos) => {
+    const delta = pos.option.f325 / 10000 // 转换为小数
+    return sum + delta * pos.quantity // Delta需要乘以数量
+  }, 0)
+})
+
 
 
 // 监听选中合约变化，自动设置权利金
@@ -349,39 +413,88 @@ const removePosition = (index: number) => {
   positions.value.splice(index, 1)
 }
 
-// 收藏功能
-const handleFavoriteChange = (value: boolean) => {
-  if (value && positions.value.length > 0) {
-    // 保存当前组合到本地存储
-    const combinationData = {
-      id: Date.now().toString(),
-      name: `组合_${new Date().toLocaleString()}`,
-      positions: positions.value,
-      createdAt: new Date().toISOString()
-    }
-
-    const savedCombinations = JSON.parse(localStorage.getItem('optionCombinations') || '[]')
-    savedCombinations.push(combinationData)
-    localStorage.setItem('optionCombinations', JSON.stringify(savedCombinations))
-
-    ElMessage.success('组合已收藏')
-  } else if (!value) {
-    ElMessage.info('已取消收藏')
-  }
+// 清空组合
+const clearPositions = () => {
+  positions.value = []
+  nextTick(() => {
+    updateChart()
+  })
+  ElMessage.success('组合已清空')
 }
 
-// 查看功能
-const viewCombination = () => {
+// 收藏组合功能
+const saveCombination = () => {
   if (positions.value.length === 0) return
-
-  // 显示组合详细信息
-  const analysisData = {
-    positions: positions.value,
-    analysis: profitLossAnalysis.value
+  
+  // 保存期权合约代码、数量、买卖方向
+  const combinationData = {
+    id: Date.now().toString(),
+    name: `组合_${new Date().toLocaleString()}`,
+    positions: positions.value.map(pos => ({
+      contractCode: pos.option.f12, // 合约代码
+      quantity: pos.quantity, // 数量（正数买入，负数卖出）
+      premium: pos.premium // 权利金
+    })),
+    createdAt: new Date().toISOString()
   }
+  
+  const saved = JSON.parse(localStorage.getItem('optionCombinations') || '[]')
+  saved.push(combinationData)
+  localStorage.setItem('optionCombinations', JSON.stringify(saved))
+  
+  ElMessage.success('组合已收藏')
+}
 
-  console.log('组合分析数据:', analysisData)
-  ElMessage.success('组合数据已输出到控制台')
+// 显示导入对话框
+const showImportDialog = () => {
+  loadSavedCombinations()
+  importDialogVisible.value = true
+}
+
+// 加载已保存的组合
+const loadSavedCombinations = () => {
+  savedCombinations.value = JSON.parse(localStorage.getItem('optionCombinations') || '[]')
+}
+
+// 处理选择变化
+const handleSelectionChange = (selection: any[]) => {
+  selectedCombinations.value = selection
+}
+
+// 删除已保存的组合
+const deleteSavedCombination = (index: number) => {
+  savedCombinations.value.splice(index, 1)
+  localStorage.setItem('optionCombinations', JSON.stringify(savedCombinations.value))
+  ElMessage.success('组合已删除')
+}
+
+// 导入组合
+const importCombination = () => {
+  if (selectedCombinations.value.length === 0) return
+  
+  const selectedCombination = selectedCombinations.value[0] // 只导入第一个选中的组合
+  
+  // 清空当前组合
+  positions.value = []
+  
+  // 根据收藏的合约代码添加期权
+  selectedCombination.positions.forEach((savedPos: any) => {
+    // 从期权数据中找到对应的合约
+    const optionData = optionStore.data.find((option: any) => option.f12 === savedPos.contractCode)
+    if (optionData) {
+      const position: OptionPosition = {
+        id: Date.now().toString() + Math.random(),
+        option: optionData,
+        quantity: savedPos.quantity,
+        premium: savedPos.premium
+      }
+      positions.value.push(position)
+    }
+  })
+  
+  importDialogVisible.value = false
+  selectedCombinations.value = []
+  ElMessage.success(`已导入组合：${selectedCombination.name}`)
 }
 
 // 计算合约价值
@@ -404,6 +517,59 @@ const formatExpiryMonth = (month: string) => {
   const year = month.substring(0, 4)
   const mon = month.substring(4, 6)
   return `${year}年${mon}月`
+}
+
+// 合计行方法
+const getSummaries = (param: any) => {
+  const { columns } = param
+  const sums: string[] = []
+  columns.forEach((column: any, index: number) => {
+    if (index === 0) {
+      sums[index] = '合计'
+      return
+    }
+    if (index === 1) {
+      sums[index] = '-'
+      return
+    }
+    if (index === 2) {
+      sums[index] = '-'
+      return
+    }
+    if (index === 3) {
+      sums[index] = '-'
+      return
+    }
+    if (index === 4) {
+      sums[index] = '-'
+      return
+    }
+    if (index === 5) {
+      // 数量合计
+      sums[index] = totalQuantity.value.toString()
+      return
+    }
+    if (index === 6) {
+      // 合约价值合计
+      sums[index] = formatNumber(totalContractValue.value, 0)
+      return
+    }
+    if (index === 7) {
+      sums[index] = '-'
+      return
+    }
+    if (index === 8) {
+      sums[index] = '-'
+      return
+    }
+    if (index === 9) {
+      // Delta合计
+      sums[index] = formatNumber(totalDelta.value, 4)
+      return
+    }
+    sums[index] = '-'
+  })
+  return sums
 }
 
 // 图表相关方法
@@ -643,7 +809,7 @@ onUnmounted(() => {
 
   .main-content {
     flex: 1;
-    display: flex;
+    display: flex;  
     flex-direction: column;
     gap: 16px;
     overflow: hidden;
@@ -849,5 +1015,17 @@ onUnmounted(() => {
     max-height: 150px;
     overflow-y: auto;
   }
+}
+
+// 导入对话框样式
+.empty-combinations {
+  padding: 40px 0;
+  text-align: center;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
 </style>
