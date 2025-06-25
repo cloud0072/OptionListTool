@@ -8,32 +8,28 @@
       <div class="upper-section">
         <!-- 左侧：损益分析图 (75%宽度) -->
         <div class="left-section">
-          <el-card class="chart-card" bodyStyle="height: calc(100% - 60px)">
-            <template #header>
-              <div class="card-header">
-                <div class="header-left">
-                  <el-icon class="title-icon">
-                    <TrendCharts />
-                  </el-icon>
-                  <span>合约组合分析 - 损益分析图</span>
-                </div>
-                <div class="header-right">
-                  <span class="data-count">可用数据: <el-text type="primary">{{ totalCount }}</el-text> 条</span>
-                </div>
+          <div class="chart-container">
+            <div class="chart-header">
+              <div class="header-left">
+                <el-icon class="title-icon">
+                  <TrendCharts />
+                </el-icon>
+                <span>合约组合分析 - 损益分析图</span>
               </div>
-            </template>
+              <div class="header-right">
+                <span class="data-count">可用数据: <el-text type="primary">{{ totalCount }}</el-text> 条</span>
+              </div>
+            </div>
             <div ref="chartRef" class="profit-chart" />
-          </el-card>
+          </div>
         </div>
 
         <!-- 右侧：合约筛选与添加 (25%宽度) -->
         <div class="right-section">
-          <el-card class="filter-card">
-            <template #header>
-              <div class="card-header">
-                <span>合约筛选与添加</span>
-              </div>
-            </template>
+          <div class="filter-container">
+            <div class="filter-header">
+              <span>合约筛选与添加</span>
+            </div>
 
             <!-- 筛选条件 -->
             <div class="filter-section">
@@ -118,34 +114,32 @@
                 </el-button>
               </div>
             </div>
-          </el-card>
+          </div>
         </div>
       </div>
 
       <!-- 下半部分：当前组合 (25%高度) -->
       <div class="lower-section">
-        <el-card class="positions-card">
-          <template #header>
-            <div class="card-header">
-              <div class="header-left">
-                <span>当前组合 ({{ positions.length }})</span>
-              </div>
-              <div class="header-right">
-                <el-button size="default" :disabled="positions.length === 0" @click="clearPositions">
-                  <el-icon><Delete /></el-icon>
-                  清空组合
-                </el-button>
-                <el-button type="success" size="default" :disabled="positions.length === 0" @click="saveCombination">
-                  <el-icon><Star /></el-icon>
-                  收藏组合
-                </el-button>
-                <el-button type="primary" size="default" @click="showImportDialog">
-                  <el-icon><Download /></el-icon>
-                  导入组合
-                </el-button>
-              </div>
+        <div class="positions-container">
+          <div class="positions-header">
+            <div class="header-left">
+              <span>当前组合 ({{ positions.length }})</span>
             </div>
-          </template>
+            <div class="header-right">
+              <el-button size="default" :disabled="positions.length === 0" @click="clearPositions">
+                <el-icon><Delete /></el-icon>
+                清空组合
+              </el-button>
+              <el-button type="success" size="default" :disabled="positions.length === 0" @click="saveCombination">
+                <el-icon><Star /></el-icon>
+                收藏组合
+              </el-button>
+              <el-button type="primary" size="default" @click="showImportDialog">
+                <el-icon><Download /></el-icon>
+                导入组合
+              </el-button>
+            </div>
+          </div>
 
           <div v-if="positions.length === 0" class="empty-state">
             <el-empty description="暂无合约，请添加期权合约到组合" />
@@ -153,7 +147,7 @@
 
           <div v-else class="positions-content">
             <!-- 组合列表 -->
-            <el-table :data="positions" class="positions-table" size="default" max-height="150" show-summary :summary-method="getSummaries">
+            <el-table :data="positions" class="positions-table" size="default" show-summary :summary-method="getSummaries">
               <el-table-column type="index" label="序号" width="60" align="center" />
               <el-table-column prop="option.f14" label="合约名称" min-width="120" show-overflow-tooltip />
               <el-table-column label="行权价格" width="90" align="right">
@@ -181,7 +175,7 @@
               <el-table-column label="合约价值" width="90" align="right">
                 <template #default="{ row }">
                   <el-text :type="getContractValueType(row)">
-                    {{ formatNumber(calculateContractValue(row), 0) }}
+                    {{ formatContractValue(calculateContractValue(row)) }}
                   </el-text>
                 </template>
               </el-table-column>
@@ -214,19 +208,18 @@
               </el-table-column>
             </el-table>
           </div>
-        </el-card>
+        </div>
       </div>
     </div>
 
     <!-- 导入组合对话框 -->
-    <el-dialog v-model="importDialogVisible" title="导入收藏的组合" width="600px">
+    <el-dialog v-model="importDialogVisible" title="导入收藏的组合" width="800px">
       <div v-if="savedCombinations.length === 0" class="empty-combinations">
         <el-empty description="暂无收藏的组合" />
       </div>
       <div v-else>
-        <el-table :data="savedCombinations" @selection-change="handleSelectionChange" max-height="400">
-          <el-table-column type="selection" width="55" />
-          <el-table-column prop="name" label="组合名称" min-width="150" />
+        <el-table :data="savedCombinations" max-height="500">
+          <el-table-column prop="name" label="组合名称" min-width="200" />
           <el-table-column label="合约数量" width="100" align="center">
             <template #default="{ row }">
               {{ row.positions.length }}
@@ -237,8 +230,11 @@
               {{ new Date(row.createdAt).toLocaleString() }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="100" align="center">
+          <el-table-column label="操作" width="150" align="center">
             <template #default="{ row, $index }">
+              <el-button type="primary" size="small" @click="importSingleCombination(row)">
+                导入
+              </el-button>
               <el-button type="danger" size="small" text @click="deleteSavedCombination($index)">
                 删除
               </el-button>
@@ -248,10 +244,7 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="importDialogVisible = false">取消</el-button>
-          <el-button type="primary" :disabled="selectedCombinations.length === 0" @click="importCombination">
-            导入选中组合
-          </el-button>
+          <el-button @click="importDialogVisible = false">关闭</el-button>
         </span>
       </template>
     </el-dialog>
@@ -281,7 +274,6 @@ const selectedContract = ref<OptionData | null>(null)
 const positions = ref<OptionPosition[]>([])
 const importDialogVisible = ref(false)
 const savedCombinations = ref<any[]>([])
-const selectedCombinations = ref<any[]>([])
 
 // 筛选条件
 const filters = ref({
@@ -378,7 +370,6 @@ const totalDelta = computed(() => {
 })
 
 
-
 // 监听选中合约变化，自动设置权利金
 watch(selectedContract, (newContract) => {
   if (newContract) {
@@ -456,11 +447,6 @@ const loadSavedCombinations = () => {
   savedCombinations.value = JSON.parse(localStorage.getItem('optionCombinations') || '[]')
 }
 
-// 处理选择变化
-const handleSelectionChange = (selection: any[]) => {
-  selectedCombinations.value = selection
-}
-
 // 删除已保存的组合
 const deleteSavedCombination = (index: number) => {
   savedCombinations.value.splice(index, 1)
@@ -468,17 +454,13 @@ const deleteSavedCombination = (index: number) => {
   ElMessage.success('组合已删除')
 }
 
-// 导入组合
-const importCombination = () => {
-  if (selectedCombinations.value.length === 0) return
-  
-  const selectedCombination = selectedCombinations.value[0] // 只导入第一个选中的组合
-  
+// 导入单个组合
+const importSingleCombination = (combination: any) => {
   // 清空当前组合
   positions.value = []
   
   // 根据收藏的合约代码添加期权
-  selectedCombination.positions.forEach((savedPos: any) => {
+  combination.positions.forEach((savedPos: any) => {
     // 从期权数据中找到对应的合约
     const optionData = optionStore.data.find((option: any) => option.f12 === savedPos.contractCode)
     if (optionData) {
@@ -492,24 +474,33 @@ const importCombination = () => {
     }
   })
   
+  // 关闭对话框
   importDialogVisible.value = false
-  selectedCombinations.value = []
-  ElMessage.success(`已导入组合：${selectedCombination.name}`)
+  ElMessage.success(`已导入组合：${combination.name}`)
 }
 
 // 计算合约价值
 const calculateContractValue = (position: OptionPosition): number => {
-  // 合约价值 = 权利金 × 数量
+  // 合约价值 = 权利金 × 数量（带符号）
+  // 买入合约为正值，卖出合约为负值
   // 权利金已经是万分之一元单位，数量是手数，每手10000份
-  // 所以合约价值 = 权利金(万分之一元) × 数量(手) = 万分之一元
-  // 显示时保持万分之一元单位，与权利金单位一致
-  return position.premium * Math.abs(position.quantity)
+  // 所以合约价值 = 权利金(万分之一元) × 数量(手，带符号) = 万分之一元
+  return position.premium * position.quantity
 }
 
 // 获取合约价值显示类型
 const getContractValueType = (position: OptionPosition): string => {
   const value = calculateContractValue(position)
   return value >= 0 ? 'success' : 'danger'
+}
+
+// 格式化合约价值显示
+const formatContractValue = (value: number): string => {
+  if (value >= 0) {
+    return `+${formatNumber(value, 0)}`
+  } else {
+    return formatNumber(value, 0)
+  }
 }
 
 const formatExpiryMonth = (month: string) => {
@@ -551,7 +542,7 @@ const getSummaries = (param: any) => {
     }
     if (index === 6) {
       // 合约价值合计
-      sums[index] = formatNumber(totalContractValue.value, 0)
+      sums[index] = formatContractValue(totalContractValue.value)
       return
     }
     if (index === 7) {
@@ -680,7 +671,8 @@ const updateChart = () => {
           type: 'solid',
           width: 1
         }
-      }
+      },
+      show: true
     },
     yAxis: {
       type: 'value',
@@ -709,7 +701,8 @@ const updateChart = () => {
           type: 'solid',
           width: 1
         }
-      }
+      },
+      show: true
     },
     series: [
       {
@@ -729,25 +722,25 @@ const updateChart = () => {
           symbol: ['none', 'none'],
           data: [
             // 成本线
-            {
-              yAxis: -totalCost,
-              lineStyle: {
-                color: '#f44336',
-                type: 'solid',
-                width: 2
-              },
-              label: {
-                show: true,
-                position: 'end',
-                formatter: `成本: ${formatNumber(-totalCost, 2)}`,
-                fontSize: 12,
-                fontWeight: 'bold',
-                color: '#f44336',
-                backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                padding: [4, 8],
-                borderRadius: 4
-              }
-            },
+            // {
+            //   yAxis: -totalCost,
+            //   lineStyle: {
+            //     color: '#f44336',
+            //     type: 'solid',
+            //     width: 2
+            //   },
+            //   label: {
+            //     show: true,
+            //     position: 'end',
+            //     formatter: `成本: ${formatNumber(-totalCost, 2)}`,
+            //     fontSize: 12,
+            //     fontWeight: 'bold',
+            //     color: '#f44336',
+            //     backgroundColor: 'rgba(255, 255, 255, 0.8)',
+            //     padding: [4, 8],
+            //     borderRadius: 4
+            //   }
+            // },
             // 导数为零的点的竖虚线
             ...inflectionLines
           ]
@@ -799,9 +792,6 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
-:deep(.el-card__header) {
-  padding: 16px;
-}
 .option-combination {
   height: calc(100vh - 60px - 40px);
   display: flex;
@@ -811,35 +801,43 @@ onUnmounted(() => {
     flex: 1;
     display: flex;  
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     overflow: hidden;
 
     .upper-section {
       display: flex;
-      gap: 16px;
-      height: 70%; // 上半部分占75%高度
+      gap: 12px;
+      height: 70%;
 
       .left-section {
-        width: 75%; // 左侧占75%宽度
+        width: 75%;
 
-        .chart-card {
+        .chart-container {
           height: 100%;
+          border: 1px solid #e4e7ed;
+          border-radius: 6px;
+          background: #fff;
+          display: flex;
+          flex-direction: column;
 
-          .card-header {
+          .chart-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e4e7ed;
+            background: #fafafa;
 
             .header-left {
               display: flex;
               align-items: center;
               gap: 8px;
               font-weight: 600;
-              font-size: 16px;
+              font-size: 15px;
               color: #303133;
 
               .title-icon {
-                font-size: 20px;
+                font-size: 18px;
                 color: #409eff;
               }
             }
@@ -847,54 +845,67 @@ onUnmounted(() => {
             .header-right {
               .data-count {
                 color: #606266;
-                font-size: 14px;
+                font-size: 13px;
                 font-weight: normal;
               }
             }
           }
 
           .profit-chart {
-            width: 100%;
-            height: 100%;
+            flex: 1;
+            padding: 8px;
           }
         }
       }
 
       .right-section {
-        width: 25%; // 右侧占25%宽度
+        width: 25%;
 
-        .filter-card {
+        .filter-container {
           height: 100%;
+          border: 1px solid #e4e7ed;
+          border-radius: 6px;
+          background: #fff;
+          display: flex;
+          flex-direction: column;
 
-          .card-header {
+          .filter-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e4e7ed;
+            background: #fafafa;
             font-weight: 600;
+            font-size: 15px;
+            color: #303133;
           }
 
           .filter-section {
-            margin-bottom: 20px;
+            padding: 12px;
+            margin-bottom: 12px;
 
             .filter-item {
-              margin-bottom: 16px;
+              margin-bottom: 12px;
 
               .filter-label {
                 display: block;
-                font-size: 14px;
+                font-size: 13px;
                 color: #606266;
-                margin-bottom: 8px;
+                margin-bottom: 6px;
                 font-weight: 500;
               }
             }
           }
 
           .contract-selection {
+            padding: 0 12px 12px;
+
             .contract-item {
-              margin-bottom: 16px;
+              margin-bottom: 12px;
 
               .contract-label {
                 display: block;
-                font-size: 14px;
+                font-size: 13px;
                 color: #606266;
-                margin-bottom: 8px;
+                margin-bottom: 6px;
                 font-weight: 500;
               }
 
@@ -902,13 +913,13 @@ onUnmounted(() => {
                 .contract-name {
                   font-weight: 500;
                   color: #303133;
-                  margin-bottom: 4px;
+                  margin-bottom: 3px;
                 }
 
                 .contract-info {
                   display: flex;
                   justify-content: space-between;
-                  font-size: 12px;
+                  font-size: 11px;
                   color: #909399;
                 }
               }
@@ -917,11 +928,11 @@ onUnmounted(() => {
             .contract-params {
               .param-row {
                 display: flex;
-                gap: 12px;
-                margin-bottom: 16px;
+                gap: 8px;
+                margin-bottom: 12px;
 
                 &:last-child {
-                  margin-bottom: 20px;
+                  margin-bottom: 16px;
                 }
 
                 .param-item {
@@ -934,9 +945,9 @@ onUnmounted(() => {
 
                   .param-label {
                     display: block;
-                    font-size: 14px;
+                    font-size: 13px;
                     color: #606266;
-                    margin-bottom: 8px;
+                    margin-bottom: 6px;
                     font-weight: 500;
                   }
                 }
@@ -944,7 +955,7 @@ onUnmounted(() => {
             }
 
             .add-actions {
-              margin-top: 20px;
+              margin-top: 16px;
             }
           }
         }
@@ -952,36 +963,47 @@ onUnmounted(() => {
     }
 
     .lower-section {
-      height: 30%; // 下半部分占25%高度
+      height: 30%;
 
-      .positions-card {
+      .positions-container {
         height: 100%;
+        border: 1px solid #e4e7ed;
+        border-radius: 6px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
 
-        .card-header {
+        .positions-header {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          padding: 12px 16px;
+          border-bottom: 1px solid #e4e7ed;
+          background: #fafafa;
 
           .header-left {
             font-weight: 600;
+            font-size: 15px;
+            color: #303133;
           }
 
           .header-right {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
           }
         }
 
         .empty-state {
-          height: calc(100% - 60px);
+          flex: 1;
           display: flex;
           align-items: center;
           justify-content: center;
         }
 
         .positions-content {
-          height: calc(100% - 60px);
+          flex: 1;
+          overflow: hidden;
 
           .positions-table {
             height: 100%;
@@ -1001,12 +1023,6 @@ onUnmounted(() => {
       font-weight: 600;
     }
   }
-}
-
-// 右侧筛选区域特殊样式
-:deep(.filter-card .el-card__body) {
-  padding: 16px;
-  overflow-y: auto;
 }
 
 // 表格高度限制

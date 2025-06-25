@@ -89,5 +89,5 @@ export interface ProfitLossAnalysis {
   maxProfit: number;
   maxLoss: number;
   breakevenPoints: number[];
-  priceRange?: { min: number; max: number };
+  priceRange?: { min: number; max: number, step: number };
 } 
