@@ -31,82 +31,119 @@
               <span>合约筛选与添加</span>
             </div>
 
-            <!-- 筛选条件 -->
-            <div class="filter-section">
-              <div class="filter-item">
-                <label class="filter-label">标的代码</label>
-                <el-select v-model="filters.underlying" placeholder="选择标的" clearable size="default"
-                           style="width: 100%;">
-                  <el-option v-for="underlying in underlyings" :key="underlying.code" :label="underlying.code"
-                             :value="underlying.code"/>
-                </el-select>
-              </div>
-
-              <div class="filter-item">
-                <label class="filter-label">期权类型</label>
-                <el-select v-model="filters.optionType" placeholder="选择类型" size="default" style="width: 100%;">
-                  <el-option label="全部类型" value="all"/>
-                  <el-option label="认购期权" value="call"/>
-                  <el-option label="认沽期权" value="put"/>
-                </el-select>
-              </div>
-
-              <div class="filter-item">
-                <label class="filter-label">到期月份</label>
-                <el-select v-model="filters.expiryMonth" placeholder="选择月份" clearable size="default"
-                           style="width: 100%;">
-                  <el-option v-for="month in expiryMonths" :key="month" :label="formatExpiryMonth(month)"
-                             :value="month"/>
-                </el-select>
-              </div>
-            </div>
-
-            <!-- 合约选择 -->
-            <div class="contract-selection">
-              <div class="contract-item">
-                <label class="contract-label">选择合约</label>
-                <el-select v-model="selectedContract" placeholder="选择合约" size="default" style="width: 100%;" filterable
-                           value-key="f12">
-                  <el-option v-for="option in filteredOptions" :key="option.f12" :label="option.f14" :value="option">
-                    <div class="contract-option">
-                      <div class="contract-name">{{ option.f14 }}</div>
-                      <div class="contract-info">
-                        <span>行权价: {{ formatNumber(option.f161 / 1000, 3) }}</span>
-                        <span>现价: {{ formatNumber(option.f2, 0) }}</span>
-                      </div>
-                    </div>
-                  </el-option>
-                </el-select>
-              </div>
-
-              <div class="contract-params">
-                <div class="param-row">
-                  <div class="param-item">
-                    <label class="param-label">方向</label>
-                    <el-select v-model="addForm.direction" size="default" style="width: 100%;">
-                      <el-option label="买入开仓" value="buy"/>
-                      <el-option label="卖出开仓" value="sell"/>
-                    </el-select>
-                  </div>
-                  <div class="param-item">
-                    <label class="param-label">数量</label>
-                    <el-input-number v-model="addForm.quantity" :min="1" :max="100" size="default" style="width: 100%;"
-                                     controls-position="right"/>
-                  </div>
+            <!-- 参数设置表单 -->
+            <div class="params-section">
+              <!-- 第一行：标的代码 + 期权类型 -->
+              <div class="param-row">
+                <div class="param-item">
+                  <label class="param-label">标的代码</label>
+                  <el-select v-model="filters.underlying" placeholder="选择标的" clearable size="default"
+                             style="width: 100%;">
+                    <el-option v-for="underlying in underlyings" :key="underlying.code" :label="underlying.code"
+                               :value="underlying.code"/>
+                  </el-select>
                 </div>
+                <div class="param-item">
+                  <label class="param-label">期权类型</label>
+                  <el-select v-model="filters.optionType" placeholder="选择类型" size="default" style="width: 100%;">
+                    <el-option label="全部类型" value="all"/>
+                    <el-option label="认购期权" value="call"/>
+                    <el-option label="认沽期权" value="put"/>
+                  </el-select>
+                </div>
+              </div>
 
-                <div class="param-row">
-                  <div class="param-item full-width">
-                    <label class="param-label">权利金</label>
-                    <el-input-number v-model="addForm.premium" :precision="0" :step="1" :min="0" size="default"
-                                     style="width: 100%;" controls-position="right"/>
-                  </div>
+              <!-- 第二行：到期月份 + 选择合约 -->
+              <div class="param-row">
+                <div class="param-item">
+                  <label class="param-label">到期月份</label>
+                  <el-select v-model="filters.expiryMonth" placeholder="选择月份" clearable size="default"
+                             style="width: 100%;">
+                    <el-option v-for="month in expiryMonths" :key="month" :label="formatExpiryMonth(month)"
+                               :value="month"/>
+                  </el-select>
+                </div>
+                <div class="param-item">
+                  <label class="param-label">选择合约</label>
+                  <el-select v-model="selectedContract" placeholder="选择合约" size="default" style="width: 100%;" filterable
+                             value-key="f12">
+                    <el-option v-for="option in filteredOptions" :key="option.f12" :label="option.f14" :value="option">
+                      <div class="contract-option">
+                        <div class="contract-name">{{ option.f14 }}</div>
+                        <div class="contract-info">
+                          <span>行权价: {{ formatNumber(option.f161 / 1000, 3) }}</span>
+                          <span>现价: {{ formatNumber(option.f2, 0) }}</span>
+                        </div>
+                      </div>
+                    </el-option>
+                  </el-select>
+                </div>
+              </div>
+
+              <!-- 第三行：买卖方向 + 数量 -->
+              <div class="param-row">
+                <div class="param-item">
+                  <label class="param-label">买卖方向</label>
+                  <el-select v-model="addForm.direction" size="default" style="width: 100%;">
+                    <el-option label="买入开仓" value="buy"/>
+                    <el-option label="卖出开仓" value="sell"/>
+                  </el-select>
+                </div>
+                <div class="param-item">
+                  <label class="param-label">数量</label>
+                  <el-input-number v-model="addForm.quantity" :min="1" :max="100" size="default" style="width: 100%;"
+                                   controls-position="right"/>
+                </div>
+              </div>
+
+              <!-- 第四行：权利金 + 合约信息 -->
+              <div class="param-row">
+                <div class="param-item">
+                  <label class="param-label">权利金</label>
+                  <el-input-number v-model="addForm.premium" :precision="0" :step="1" :min="0" size="default"
+                                   style="width: 100%;" controls-position="right"/>
+                </div>
+                <div class="param-item">
+                  <label class="param-label">行权价格</label>
+                  <el-input
+                    :value="selectedContract ? formatNumber(selectedContract.f161 / 1000, 3) : '-'"
+                    size="default"
+                    style="width: 100%;"
+                    readonly
+                  />
+                </div>
+              </div>
+
+              <!-- 第五行：希腊字母显示 -->
+              <div class="param-row">
+                <div class="param-item">
+                  <label class="param-label">Delta</label>
+                  <el-input
+                    :value="selectedContract ? formatNumber(selectedContract.f325 / 10000, 4) : '-'"
+                    size="default"
+                    style="width: 100%;"
+                    readonly
+                  />
+                </div>
+                <div class="param-item">
+                  <label class="param-label">Gamma</label>
+                  <el-input
+                    :value="selectedContract ? formatNumber(selectedContract.f326 / 10000, 4) : '-'"
+                    size="default"
+                    style="width: 100%;"
+                    readonly
+                  />
                 </div>
               </div>
 
               <div class="add-actions">
-                <el-button type="primary" size="default" :disabled="!selectedContract" @click="addToPosition"
-                           style="width: 100%;">
+                <el-button
+                  type="primary"
+                  size="default"
+                  :disabled="!selectedContract"
+                  @click="addToPosition"
+                  style="width: 100%;"
+                >
                   <el-icon>
                     <Plus/>
                   </el-icon>
@@ -148,13 +185,12 @@
           </div>
 
           <div v-if="positions.length === 0" class="empty-state">
-            <el-empty description="暂无合约，请添加期权合约到组合"/>
+            <el-empty image-size="64" description="暂无合约，请添加期权合约到组合"/>
           </div>
 
           <div v-else class="positions-content">
             <!-- 组合列表 -->
-            <el-table :data="positions" class="positions-table" size="default" show-summary
-                      :summary-method="getSummaries">
+            <el-table :data="positions" class="positions-table" show-summary :summary-method="getSummaries">
               <el-table-column type="index" label="序号" width="60" align="center"/>
               <el-table-column prop="option.f14" label="合约名称" min-width="120" show-overflow-tooltip/>
               <el-table-column label="行权价格" width="90" align="right">
@@ -814,10 +850,10 @@ onUnmounted(() => {
     .upper-section {
       display: flex;
       gap: 12px;
-      height: 70%;
+      height: 60%;
 
       .left-section {
-        width: 75%;
+        width: 70%;
 
         .chart-container {
           height: 100%;
@@ -832,8 +868,7 @@ onUnmounted(() => {
             justify-content: space-between;
             align-items: center;
             padding: 12px 16px;
-            border-bottom: 1px solid #e4e7ed;
-            background: #fafafa;
+            background: #fff;
 
             .header-left {
               display: flex;
@@ -866,7 +901,7 @@ onUnmounted(() => {
       }
 
       .right-section {
-        width: 25%;
+        width: 30%;
 
         .filter-container {
           height: 100%;
@@ -878,84 +913,45 @@ onUnmounted(() => {
 
           .filter-header {
             padding: 12px 16px;
-            border-bottom: 1px solid #e4e7ed;
-            background: #fafafa;
+            background: #fff;
             font-weight: 600;
             font-size: 15px;
             color: #303133;
           }
 
-          .filter-section {
+          .params-section {
             padding: 12px;
-            margin-bottom: 12px;
+            overflow-y: auto;
 
-            .filter-item {
+            .param-row {
+              display: flex;
+              gap: 8px;
               margin-bottom: 12px;
 
-              .filter-label {
-                display: block;
-                font-size: 13px;
-                color: #606266;
-                margin-bottom: 6px;
-                font-weight: 500;
-              }
-            }
-          }
+              .param-item {
+                flex: 1;
 
-          .contract-selection {
-            padding: 0 12px 12px;
-
-            .contract-item {
-              margin-bottom: 12px;
-
-              .contract-label {
-                display: block;
-                font-size: 13px;
-                color: #606266;
-                margin-bottom: 6px;
-                font-weight: 500;
-              }
-
-              .contract-option {
-                .contract-name {
+                .param-label {
+                  display: block;
+                  font-size: 13px;
+                  color: #606266;
+                  margin-bottom: 6px;
                   font-weight: 500;
-                  color: #303133;
-                  margin-bottom: 3px;
                 }
 
-                .contract-info {
-                  display: flex;
-                  justify-content: space-between;
-                  font-size: 11px;
-                  color: #909399;
-                }
-              }
-            }
-
-            .contract-params {
-              .param-row {
-                display: flex;
-                gap: 8px;
-                margin-bottom: 12px;
-
-                &:last-child {
-                  margin-bottom: 16px;
-                }
-
-                .param-item {
-                  flex: 1;
-
-                  &.full-width {
-                    flex: none;
-                    width: 100%;
+                .contract-option {
+                  .contract-name {
+                    font-weight: 500;
+                    color: #303133;
+                    margin-bottom: 2px;
+                    font-size: 12px;
                   }
 
-                  .param-label {
-                    display: block;
-                    font-size: 13px;
-                    color: #606266;
-                    margin-bottom: 6px;
-                    font-weight: 500;
+                  .contract-info {
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 10px;
+                    color: #909399;
                   }
                 }
               }
@@ -970,7 +966,7 @@ onUnmounted(() => {
     }
 
     .lower-section {
-      height: 30%;
+      height: 40%;
 
       .positions-container {
         height: 100%;
@@ -985,8 +981,7 @@ onUnmounted(() => {
           justify-content: space-between;
           align-items: center;
           padding: 12px 16px;
-          border-bottom: 1px solid #e4e7ed;
-          background: #fafafa;
+          background: #fff;
 
           .header-left {
             font-weight: 600;
@@ -1009,11 +1004,13 @@ onUnmounted(() => {
         }
 
         .positions-content {
-          flex: 1;
+          display: flex;
+          height: 100%;
           overflow: hidden;
 
           .positions-table {
             height: 100%;
+            width: 100%;
             overflow: auto;
           }
         }
@@ -1035,7 +1032,6 @@ onUnmounted(() => {
 // 表格高度限制
 :deep(.positions-table) {
   .el-table__body-wrapper {
-    max-height: 150px;
     overflow-y: auto;
   }
 }

@@ -263,7 +263,7 @@
           </div>
 
           <div v-if="presetOptions.length === 0" class="empty-state">
-            <el-empty description="暂无预设组合，请添加期权合约"/>
+            <el-empty image-size="64" description="暂无预设组合，请添加期权合约"/>
           </div>
 
           <div v-else class="preset-content">
@@ -938,7 +938,6 @@ onUnmounted(() => {
           flex-direction: column;
 
           .params-header {
-            line-height: 32px;
             padding: 12px 16px;
             background: #fff;
             font-weight: 600;
