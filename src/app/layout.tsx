@@ -152,7 +152,10 @@ function LayoutContent({ children }: LayoutContentProps) {
           sx={{ 
             flexGrow: 1, 
             bgcolor: 'background.default',
-            minHeight: 'calc(100vh - 64px)', // 减去AppBar的高度
+            height: 'calc(100vh - 64px)', // 固定高度为屏幕高度减去AppBar
+            marginTop: '64px', // 为固定的AppBar留出空间
+            overflow: 'auto', // 支持滚动
+            position: 'relative',
           }}
         >
           {children}
