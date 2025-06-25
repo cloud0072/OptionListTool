@@ -1,228 +1,210 @@
 <template>
   <div class="option-combination">
-    <div class="page-header">
-      <h1>期权组合分析</h1>
-      <p>构建期权组合，分析损益结构，制定投资策略</p>
-    </div>
 
-    <div class="combination-container">
-      <!-- 左侧：添加期权和组合管理 -->
-      <div class="left-panel">
-        <!-- 筛选条件 -->
-        <el-card class="filter-card">
-          <template #header>
-            <span>期权筛选</span>
-          </template>
-          <div class="filter-form">
-            <el-form :model="filters" label-width="80px" size="small">
-              <el-form-item label="标的代码">
-                <el-select v-model="filters.underlying" placeholder="选择标的" clearable>
-                  <el-option
-                    v-for="underlying in underlyings"
-                    :key="underlying.code"
-                    :label="`${underlying.code} ${underlying.name}`"
-                    :value="underlying.code"
-                  />
+
+    <!-- 主要内容区域 -->
+    <div class="main-content">
+      <!-- 上半部分：左侧损益图，右侧合约筛选 -->
+      <div class="upper-section">
+        <!-- 左侧：损益分析图 (75%宽度) -->
+        <div class="left-section">
+          <el-card class="chart-card" bodyStyle="height: calc(100% - 60px)">
+            <template #header>
+              <div class="card-header">
+                <div class="header-left">
+                  <el-icon class="title-icon">
+                    <TrendCharts />
+                  </el-icon>
+                  <span>合约组合分析 - 损益分析图</span>
+                </div>
+                <div class="header-right">
+                  <span class="data-count">可用数据: <el-text type="primary">{{ totalCount }}</el-text> 条</span>
+                </div>
+              </div>
+            </template>
+            <div ref="chartRef" class="profit-chart" />
+          </el-card>
+        </div>
+
+        <!-- 右侧：合约筛选与添加 (25%宽度) -->
+        <div class="right-section">
+          <el-card class="filter-card">
+            <template #header>
+              <div class="card-header">
+                <span>合约筛选与添加</span>
+              </div>
+            </template>
+
+            <!-- 筛选条件 -->
+            <div class="filter-section">
+              <div class="filter-item">
+                <label class="filter-label">标的代码</label>
+                <el-select v-model="filters.underlying" placeholder="选择标的" clearable size="default"
+                  style="width: 100%;">
+                  <el-option v-for="underlying in underlyings" :key="underlying.code" :label="underlying.code"
+                    :value="underlying.code" />
                 </el-select>
-              </el-form-item>
-              
-              <el-form-item label="期权类型">
-                <el-select v-model="filters.optionType" placeholder="选择类型">
-                  <el-option label="全部" value="all" />
+              </div>
+
+              <div class="filter-item">
+                <label class="filter-label">期权类型</label>
+                <el-select v-model="filters.optionType" placeholder="选择类型" size="default" style="width: 100%;">
+                  <el-option label="全部类型" value="all" />
                   <el-option label="认购期权" value="call" />
                   <el-option label="认沽期权" value="put" />
                 </el-select>
-              </el-form-item>
-              
-              <el-form-item label="到期月份">
-                <el-select v-model="filters.expiryMonth" placeholder="选择月份" clearable>
-                  <el-option
-                    v-for="month in expiryMonths"
-                    :key="month"
-                    :label="formatExpiryMonth(month)"
-                    :value="month"
-                  />
+              </div>
+
+              <div class="filter-item">
+                <label class="filter-label">到期月份</label>
+                <el-select v-model="filters.expiryMonth" placeholder="选择月份" clearable size="default"
+                  style="width: 100%;">
+                  <el-option v-for="month in expiryMonths" :key="month" :label="formatExpiryMonth(month)"
+                    :value="month" />
                 </el-select>
-              </el-form-item>
-            </el-form>
-          </div>
-        </el-card>
-
-        <!-- 期权列表 -->
-        <el-card class="option-list-card">
-          <template #header>
-            <span>期权列表</span>
-          </template>
-          <div class="option-list">
-            <div
-              v-for="option in filteredOptions"
-              :key="option.f12"
-              class="option-item"
-              @click="selectOption(option)"
-            >
-              <div class="option-name">{{ option.f14 }}</div>
-              <div class="option-info">
-                <span class="strike-price">行权价: {{ formatNumber(option.f161 / 1000, 3) }}</span>
-                <span class="current-price">现价: {{ formatNumber(option.f2 / 1000, 0) }}</span>
               </div>
             </div>
-          </div>
-        </el-card>
 
-        <!-- 添加持仓表单 -->
-        <el-card v-if="selectedOption" class="add-position-card">
-          <template #header>
-            <span>添加持仓</span>
-          </template>
-          <div class="add-form">
-            <div class="selected-option">
-              <h4>{{ selectedOption.f14 }}</h4>
-              <p>行权价: {{ formatNumber(selectedOption.f161 / 1000, 3) }} | 现价: {{ formatNumber(selectedOption.f2 / 1000, 0) }}</p>
-            </div>
-            
-            <el-form :model="addForm" label-width="80px" size="small">
-              <el-form-item label="方向">
-                <el-radio-group v-model="addForm.direction">
-                  <el-radio label="buy">买入</el-radio>
-                  <el-radio label="sell">卖出</el-radio>
-                </el-radio-group>
-              </el-form-item>
-              
-              <el-form-item label="数量">
-                <el-input-number
-                  v-model="addForm.quantity"
-                  :min="1"
-                  :max="100"
-                  controls-position="right"
-                />
-              </el-form-item>
-              
-              <el-form-item label="权利金">
-                <el-input-number
-                  v-model="addForm.premium"
-                  :precision="3"
-                  :step="0.001"
-                  :min="0"
-                  controls-position="right"
-                />
-              </el-form-item>
-              
-              <el-form-item>
-                <el-button type="primary" @click="addPosition">添加到组合</el-button>
-                <el-button @click="cancelSelection">取消</el-button>
-              </el-form-item>
-            </el-form>
-          </div>
-        </el-card>
-
-        <!-- 当前组合 -->
-        <el-card class="positions-card">
-          <template #header>
-            <div class="positions-header">
-              <span>当前组合 ({{ positions.length }})</span>
-              <el-button v-if="positions.length > 0" type="danger" size="small" @click="clearPositions">
-                清空组合
-              </el-button>
-            </div>
-          </template>
-          <div v-if="positions.length === 0" class="empty-positions">
-            <el-empty description="暂无持仓，请添加期权合约" />
-          </div>
-          <div v-else class="positions-list">
-            <div
-              v-for="(position, index) in positions"
-              :key="position.id"
-              class="position-item"
-            >
-              <div class="position-info">
-                <div class="position-name">{{ position.option.f14 }}</div>
-                <div class="position-details">
-                  <span :class="position.quantity > 0 ? 'buy' : 'sell'">
-                    {{ position.quantity > 0 ? '买入' : '卖出' }} {{ Math.abs(position.quantity) }}手
-                  </span>
-                  <span class="premium">权利金: {{ formatNumber(position.premium, 3) }}</span>
-                </div>
+            <!-- 合约选择 -->
+            <div class="contract-selection">
+              <div class="contract-item">
+                <label class="contract-label">选择合约</label>
+                <el-select v-model="selectedContract" placeholder="选择合约" size="default" style="width: 100%;" filterable
+                  value-key="f12">
+                  <el-option v-for="option in filteredOptions" :key="option.f12" :label="option.f14" :value="option">
+                    <div class="contract-option">
+                      <div class="contract-name">{{ option.f14 }}</div>
+                      <div class="contract-info">
+                        <span>行权价: {{ formatNumber(option.f161 / 1000, 3) }}</span>
+                        <span>现价: {{ formatNumber(option.f2, 0) }}</span>
+                      </div>
+                    </div>
+                  </el-option>
+                </el-select>
               </div>
-              <el-button
-                type="danger"
-                size="small"
-                text
-                @click="removePosition(index)"
-              >
-                删除
-              </el-button>
-            </div>
-          </div>
-        </el-card>
-      </div>
 
-      <!-- 右侧：损益图表和分析 -->
-      <div class="right-panel">
-        <!-- 损益图表 -->
-        <el-card class="chart-card">
-          <template #header>
-            <span>损益分析图</span>
-          </template>
-          <div class="chart-container">
-            <div ref="chartRef" class="chart" />
-          </div>
-        </el-card>
-
-        <!-- 分析结果 -->
-        <el-card v-if="positions.length > 0" class="analysis-card">
-          <template #header>
-            <span>组合分析</span>
-          </template>
-          <div class="analysis-content">
-            <el-row :gutter="20">
-              <el-col :span="12">
-                <div class="metric-item">
-                  <div class="metric-label">最大收益</div>
-                  <div class="metric-value profit">{{ formatNumber(profitLossAnalysis.maxProfit, 2) }}</div>
-                </div>
-              </el-col>
-              <el-col :span="12">
-                <div class="metric-item">
-                  <div class="metric-label">最大损失</div>
-                  <div class="metric-value loss">{{ formatNumber(profitLossAnalysis.maxLoss, 2) }}</div>
-                </div>
-              </el-col>
-            </el-row>
-            
-            <el-row :gutter="20">
-              <el-col :span="12">
-                <div class="metric-item">
-                  <div class="metric-label">总成本</div>
-                  <div class="metric-value">{{ formatNumber(totalCost, 2) }}</div>
-                </div>
-              </el-col>
-              <el-col :span="12">
-                <div class="metric-item">
-                  <div class="metric-label">盈亏平衡点</div>
-                  <div class="metric-value">
-                    <span v-if="profitLossAnalysis.breakevenPoints.length === 0">无</span>
-                    <span v-else>
-                      {{ profitLossAnalysis.breakevenPoints.map(p => formatNumber(p, 3)).join(', ') }}
-                    </span>
+              <div class="contract-params">
+                <div class="param-row">
+                  <div class="param-item">
+                    <label class="param-label">方向</label>
+                    <el-select v-model="addForm.direction" size="default" style="width: 100%;">
+                      <el-option label="买入开仓" value="buy" />
+                      <el-option label="卖出开仓" value="sell" />
+                    </el-select>
+                  </div>
+                  <div class="param-item">
+                    <label class="param-label">数量</label>
+                    <el-input-number v-model="addForm.quantity" :min="1" :max="100" size="default" style="width: 100%;"
+                      controls-position="right" />
                   </div>
                 </div>
-              </el-col>
-            </el-row>
 
-            <div v-if="profitLossAnalysis.inflectionPoints.length > 0" class="inflection-points">
-              <div class="metric-label">关键拐点</div>
-              <div class="inflection-list">
-                <div
-                  v-for="(point, index) in profitLossAnalysis.inflectionPoints"
-                  :key="index"
-                  class="inflection-item"
-                >
-                  <span class="point-type">{{ getInflectionTypeText(point.type) }}</span>
-                  <span class="point-price">价格: {{ formatNumber(point.price, 3) }}</span>
-                  <span class="point-profit">损益: {{ formatNumber(point.profit, 2) }}</span>
+                <div class="param-row">
+                  <div class="param-item full-width">
+                    <label class="param-label">权利金</label>
+                    <el-input-number v-model="addForm.premium" :precision="0" :step="1" :min="0" size="default"
+                      style="width: 100%;" controls-position="right" />
+                  </div>
                 </div>
               </div>
+
+              <div class="add-actions">
+                <el-button type="primary" size="default" :disabled="!selectedContract" @click="addToPosition"
+                  style="width: 100%;">
+                  <el-icon>
+                    <Plus />
+                  </el-icon>
+                  添加到组合
+                </el-button>
+              </div>
             </div>
+          </el-card>
+        </div>
+      </div>
+
+      <!-- 下半部分：当前组合 (25%高度) -->
+      <div class="lower-section">
+        <el-card class="positions-card">
+          <template #header>
+            <div class="card-header">
+              <div class="header-left">
+                <span>当前组合 ({{ positions.length }})</span>
+              </div>
+              <div class="header-right">
+                <el-checkbox v-model="showFavorites" size="default" @change="handleFavoriteChange">
+                  收藏
+                </el-checkbox>
+                <el-button type="primary" size="default" :disabled="positions.length === 0" @click="viewCombination">
+                  <el-icon>
+                    <View />
+                  </el-icon>
+                  查看 ({{ positions.length }})
+                </el-button>
+              </div>
+            </div>
+          </template>
+
+          <div v-if="positions.length === 0" class="empty-state">
+            <el-empty description="暂无合约，请添加期权合约到组合" />
+          </div>
+
+          <div v-else class="positions-content">
+            <!-- 组合列表 -->
+            <el-table :data="positions" class="positions-table" size="default" max-height="150">
+              <el-table-column type="index" label="序号" width="60" align="center" />
+              <el-table-column prop="option.f14" label="合约名称" min-width="120" show-overflow-tooltip />
+              <el-table-column label="数量" width="80" align="center">
+                <template #default="{ row }">
+                  <el-tag :type="row.quantity > 0 ? 'success' : 'danger'" size="small">
+                    {{ row.quantity > 0 ? '买入' : '卖出' }} {{ Math.abs(row.quantity) }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="行权价格" width="90" align="right">
+                <template #default="{ row }">
+                  <el-text>{{ formatNumber(row.option.f161 / 1000, 3) }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="合约价格" width="90" align="right">
+                <template #default="{ row }">
+                  <el-text>{{ formatNumber(row.premium, 0) }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="合约价值" width="90" align="right">
+                <template #default="{ row }">
+                  <el-text :type="getContractValueType(row)">
+                    {{ formatNumber(calculateContractValue(row), 0) }}
+                  </el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="到期天数" width="80" align="center">
+                <template #default="{ row }">
+                  <el-text>{{ calculateDaysToExpiry(row.option.f301) }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="时间价值" width="80" align="right">
+                <template #default="{ row }">
+                  <el-text>{{ formatNumber(row.option.f298, 0) }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="Delta" width="80" align="right">
+                <template #default="{ row }">
+                  <el-text>{{ formatNumber(row.option.f325 / 10000, 4) }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="Gamma" width="80" align="right">
+                <template #default="{ row }">
+                  <el-text>{{ formatNumber(row.option.f326 / 10000, 4) }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="80" align="center" fixed="right">
+                <template #default="{ row, $index }">
+                  <el-button type="danger" size="small" text @click="removePosition($index)">
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
           </div>
         </el-card>
       </div>
@@ -234,21 +216,24 @@
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useOptionStore } from '@/stores/modules/option'
 import { formatNumber } from '@/utils/formatters'
-import { 
-  analyzeProfitLoss, 
-  isCallOption, 
-  calculateDaysToExpiry 
+import {
+  analyzeProfitLoss,
+  isCallOption,
+  calculateDaysToExpiry,
 } from '@/utils/optionCombination'
 import { OptionData, OptionPosition } from '@/types/option'
 import * as echarts from 'echarts'
+import { TrendCharts, Plus, View } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 
 // 使用期权数据store
 const optionStore = useOptionStore()
 
 // 响应式数据
 const chartRef = ref<HTMLElement>()
-const selectedOption = ref<OptionData | null>(null)
+const selectedContract = ref<OptionData | null>(null)
 const positions = ref<OptionPosition[]>([])
+const showFavorites = ref(false)
 
 // 筛选条件
 const filters = ref({
@@ -268,28 +253,36 @@ const addForm = ref({
 let chartInstance: echarts.ECharts | null = null
 
 // 计算属性
+const totalCount = computed(() => optionStore.data.length)
+
 const filteredOptions = computed(() => {
   let filtered = [...optionStore.data]
-  
+
   if (filters.value.underlying) {
     filtered = filtered.filter(option => option.f331 === filters.value.underlying)
   }
-  
+
   if (filters.value.optionType !== 'all') {
     filtered = filtered.filter(option => {
       const isCall = isCallOption(option.f14)
       return filters.value.optionType === 'call' ? isCall : !isCall
     })
   }
-  
+
   if (filters.value.expiryMonth) {
     filtered = filtered.filter(option => {
       const expiryMonth = option.f301 ? option.f301.toString().substring(0, 6) : ''
       return expiryMonth === filters.value.expiryMonth
     })
   }
-  
-  return filtered.slice(0, 50) // 限制显示数量
+
+  return filtered.sort((a, b) => {
+    // 先按标的代码排序，再按行权价排序
+    if (a.f331 !== b.f331) {
+      return a.f331.localeCompare(b.f331)
+    }
+    return (a.f161 || 0) - (b.f161 || 0)
+  }).slice(0, 100) // 限制显示数量
 })
 
 const underlyings = computed(() => {
@@ -320,18 +313,31 @@ const profitLossAnalysis = computed(() => {
   return analyzeProfitLoss(positions.value)
 })
 
-const totalCost = computed(() => {
-  return positions.value.reduce((sum, pos) => sum + (pos.premium * pos.quantity), 0)
+
+
+// 监听选中合约变化，自动设置权利金
+watch(selectedContract, (newContract) => {
+  if (newContract) {
+    // 权利金应该与期权列表中最新价显示格式一致，直接使用原值不除以任何数
+    addForm.value.premium = newContract.f2 // 直接使用f2原值，与期权列表最新价格式一致
+  }
 })
 
 // 方法
-const selectOption = (option: OptionData) => {
-  selectedOption.value = option
-  addForm.value.premium = option.f2 / 1000 // 使用当前价格作为默认权利金
-}
+const addToPosition = () => {
+  if (!selectedContract.value) return
 
-const cancelSelection = () => {
-  selectedOption.value = null
+  const position: OptionPosition = {
+    id: Date.now().toString(),
+    option: selectedContract.value,
+    quantity: addForm.value.direction === 'buy' ? addForm.value.quantity : -addForm.value.quantity,
+    premium: addForm.value.premium
+  }
+
+  positions.value.push(position)
+
+  // 重置表单
+  selectedContract.value = null
   addForm.value = {
     direction: 'buy',
     quantity: 1,
@@ -339,26 +345,58 @@ const cancelSelection = () => {
   }
 }
 
-const addPosition = () => {
-  if (!selectedOption.value) return
-  
-  const position: OptionPosition = {
-    id: Date.now().toString(),
-    option: selectedOption.value,
-    quantity: addForm.value.direction === 'buy' ? addForm.value.quantity : -addForm.value.quantity,
-    premium: addForm.value.premium
-  }
-  
-  positions.value.push(position)
-  cancelSelection()
-}
-
 const removePosition = (index: number) => {
   positions.value.splice(index, 1)
 }
 
-const clearPositions = () => {
-  positions.value = []
+// 收藏功能
+const handleFavoriteChange = (value: boolean) => {
+  if (value && positions.value.length > 0) {
+    // 保存当前组合到本地存储
+    const combinationData = {
+      id: Date.now().toString(),
+      name: `组合_${new Date().toLocaleString()}`,
+      positions: positions.value,
+      createdAt: new Date().toISOString()
+    }
+
+    const savedCombinations = JSON.parse(localStorage.getItem('optionCombinations') || '[]')
+    savedCombinations.push(combinationData)
+    localStorage.setItem('optionCombinations', JSON.stringify(savedCombinations))
+
+    ElMessage.success('组合已收藏')
+  } else if (!value) {
+    ElMessage.info('已取消收藏')
+  }
+}
+
+// 查看功能
+const viewCombination = () => {
+  if (positions.value.length === 0) return
+
+  // 显示组合详细信息
+  const analysisData = {
+    positions: positions.value,
+    analysis: profitLossAnalysis.value
+  }
+
+  console.log('组合分析数据:', analysisData)
+  ElMessage.success('组合数据已输出到控制台')
+}
+
+// 计算合约价值
+const calculateContractValue = (position: OptionPosition): number => {
+  // 合约价值 = 权利金 × 数量
+  // 权利金已经是万分之一元单位，数量是手数，每手10000份
+  // 所以合约价值 = 权利金(万分之一元) × 数量(手) = 万分之一元
+  // 显示时保持万分之一元单位，与权利金单位一致
+  return position.premium * Math.abs(position.quantity)
+}
+
+// 获取合约价值显示类型
+const getContractValueType = (position: OptionPosition): string => {
+  const value = calculateContractValue(position)
+  return value >= 0 ? 'success' : 'danger'
 }
 
 const formatExpiryMonth = (month: string) => {
@@ -368,29 +406,19 @@ const formatExpiryMonth = (month: string) => {
   return `${year}年${mon}月`
 }
 
-const getInflectionTypeText = (type: string) => {
-  switch (type) {
-    case 'max': return '极大值'
-    case 'min': return '极小值'
-    case 'breakeven': return '平衡点'
-    default: return '拐点'
-  }
-}
-
-// 初始化图表
+// 图表相关方法
 const initChart = () => {
   if (!chartRef.value) return
-  
+
   chartInstance = echarts.init(chartRef.value)
   updateChart()
 }
 
-// 更新图表
 const updateChart = () => {
   if (!chartInstance) return
-  
+
   const { points, inflectionPoints, maxProfit, maxLoss, priceRange } = profitLossAnalysis.value
-  
+
   if (points.length === 0) {
     chartInstance.setOption({
       title: {
@@ -409,11 +437,11 @@ const updateChart = () => {
     return
   }
 
-  // 损益曲线数据
-  const lineData = points.map(p => [p.price, p.profit])
-  
-  // 拐点标记线
-  const inflectionLines = inflectionPoints.map(point => ({
+  // 转换数据格式供图表使用
+  const lineData = points.map((point: any) => [point.price, point.profit])
+
+  // 导数为零的点的竖虚线标记
+  const inflectionLines = inflectionPoints.map((point: any) => ({
     xAxis: point.price,
     lineStyle: {
       color: '#666',
@@ -429,7 +457,10 @@ const updateChart = () => {
       color: '#000',
       backgroundColor: 'rgba(255, 255, 255, 0.8)',
     }
-  }))
+  }));
+
+  // 计算总成本
+  const totalCost = positions.value.reduce((sum, pos) => sum + (pos.premium * pos.quantity), 0);
 
   const option = {
     title: {
@@ -444,8 +475,8 @@ const updateChart = () => {
     tooltip: {
       trigger: 'axis',
       formatter: (params: any) => {
-        const point = params[0]
-        return `标的价格: ${point.data[0].toFixed(3)}<br/>损益: ${point.data[1].toFixed(2)}`
+        const point = params[0];
+        return `标的价格: ${point.data[0].toFixed(3)}<br/>当前损益: ${point.data[1].toFixed(2)}`;
       }
     },
     grid: {
@@ -461,13 +492,13 @@ const updateChart = () => {
       nameGap: 40,
       min: priceRange?.min,
       max: priceRange?.max,
-      axisLine: { 
+      axisLine: {
         show: true,
         lineStyle: {
           color: '#666'
         }
       },
-      axisTick: { 
+      axisTick: {
         show: true,
         lineStyle: {
           color: '#666'
@@ -490,13 +521,13 @@ const updateChart = () => {
       name: '损益(元)',
       nameLocation: 'middle',
       nameGap: 40,
-      axisLine: { 
+      axisLine: {
         show: true,
         lineStyle: {
           color: '#666'
         }
       },
-      axisTick: { 
+      axisTick: {
         show: true,
         lineStyle: {
           color: '#666'
@@ -522,10 +553,10 @@ const updateChart = () => {
         smooth: false,
         lineStyle: {
           width: 3,
-          color: '#409eff'
+          color: '#1976d2'
         },
         itemStyle: {
-          color: '#409eff'
+          color: '#1976d2'
         },
         symbol: 'none',
         markLine: {
@@ -533,33 +564,40 @@ const updateChart = () => {
           data: [
             // 成本线
             {
-              yAxis: -totalCost.value,
+              yAxis: -totalCost,
               lineStyle: {
-                color: '#f56c6c',
+                color: '#f44336',
                 type: 'solid',
                 width: 2
               },
               label: {
                 show: true,
                 position: 'end',
-                formatter: `成本: ${formatNumber(-totalCost.value, 2)}`,
+                formatter: `成本: ${formatNumber(-totalCost, 2)}`,
                 fontSize: 12,
                 fontWeight: 'bold',
-                color: '#f56c6c',
+                color: '#f44336',
                 backgroundColor: 'rgba(255, 255, 255, 0.8)',
                 padding: [4, 8],
                 borderRadius: 4
               }
             },
-            // 拐点标记线
+            // 导数为零的点的竖虚线
             ...inflectionLines
           ]
         }
       }
     ]
   }
-  
-  chartInstance.setOption(option, true)
+
+  console.log('option', option)
+  chartInstance.setOption(option)
+}
+
+const handleResize = () => {
+  if (chartInstance) {
+    chartInstance.resize()
+  }
 }
 
 // 监听组合变化，更新图表
@@ -569,25 +607,18 @@ watch(positions, () => {
   })
 }, { deep: true })
 
-// 处理窗口大小变化
-const handleResize = () => {
-  if (chartInstance) {
-    chartInstance.resize()
-  }
-}
-
 // 生命周期
 onMounted(async () => {
   // 获取期权数据
   if (optionStore.data.length === 0) {
     await optionStore.fetchOptionData()
   }
-  
+
   // 初始化图表
   nextTick(() => {
     initChart()
   })
-  
+
   // 监听窗口大小变化
   window.addEventListener('resize', handleResize)
 })
@@ -602,244 +633,193 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+:deep(.el-card__header) {
+  padding: 16px;
+}
 .option-combination {
-  padding: 20px;
-  
-  .page-header {
-    text-align: center;
-    margin-bottom: 30px;
-    
-    h1 {
-      font-size: 28px;
-      color: #303133;
-      margin-bottom: 8px;
-    }
-    
-    p {
-      color: #606266;
-      font-size: 16px;
-    }
-  }
-  
-  .combination-container {
+  height: calc(100vh - 60px - 40px);
+  display: flex;
+  flex-direction: column;
+
+  .main-content {
+    flex: 1;
     display: flex;
-    gap: 20px;
-    height: calc(100vh - 200px);
-    
-    .left-panel {
-      width: 400px;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+
+    .upper-section {
       display: flex;
-      flex-direction: column;
-      gap: 20px;
-      overflow-y: auto;
-      
-      .filter-card {
-        .filter-form {
-          .el-form-item {
-            margin-bottom: 16px;
-          }
-        }
-      }
-      
-      .option-list-card {
-        flex: 1;
-        
-        .option-list {
-          max-height: 300px;
-          overflow-y: auto;
-          
-          .option-item {
-            padding: 12px;
-            border: 1px solid #e4e7ed;
-            border-radius: 4px;
-            margin-bottom: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-            
-            &:hover {
-              border-color: #409eff;
-              background-color: #f0f9ff;
-            }
-            
-            .option-name {
-              font-weight: 600;
-              color: #303133;
-              margin-bottom: 4px;
-            }
-            
-            .option-info {
-              display: flex;
-              justify-content: space-between;
-              font-size: 12px;
-              color: #606266;
-            }
-          }
-        }
-      }
-      
-      .add-position-card {
-        .selected-option {
-          background-color: #f0f9ff;
-          padding: 12px;
-          border-radius: 4px;
-          margin-bottom: 16px;
-          
-          h4 {
-            margin: 0 0 4px;
-            color: #409eff;
-          }
-          
-          p {
-            margin: 0;
-            font-size: 12px;
-            color: #606266;
-          }
-        }
-        
-        .add-form {
-          .el-form-item {
-            margin-bottom: 16px;
-          }
-        }
-      }
-      
-      .positions-card {
-        .positions-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        
-        .empty-positions {
-          padding: 20px 0;
-        }
-        
-        .positions-list {
-          max-height: 300px;
-          overflow-y: auto;
-          
-          .position-item {
+      gap: 16px;
+      height: 70%; // 上半部分占75%高度
+
+      .left-section {
+        width: 75%; // 左侧占75%宽度
+
+        .chart-card {
+          height: 100%;
+
+          .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px;
-            border: 1px solid #e4e7ed;
-            border-radius: 4px;
-            margin-bottom: 8px;
-            
-            .position-info {
-              flex: 1;
-              
-              .position-name {
-                font-weight: 600;
-                color: #303133;
-                margin-bottom: 4px;
+
+            .header-left {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              font-weight: 600;
+              font-size: 16px;
+              color: #303133;
+
+              .title-icon {
+                font-size: 20px;
+                color: #409eff;
               }
-              
-              .position-details {
-                display: flex;
-                gap: 12px;
-                font-size: 12px;
-                
-                .buy {
-                  color: #f56c6c;
-                }
-                
-                .sell {
-                  color: #67c23a;
-                }
-                
-                .premium {
-                  color: #606266;
-                }
+            }
+
+            .header-right {
+              .data-count {
+                color: #606266;
+                font-size: 14px;
+                font-weight: normal;
               }
             }
           }
-        }
-      }
-    }
-    
-    .right-panel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      
-      .chart-card {
-        flex: 1;
-        
-        .chart-container {
-          height: 100%;
-          min-height: 400px;
-          
-          .chart {
+
+          .profit-chart {
             width: 100%;
             height: 100%;
           }
         }
       }
-      
-      .analysis-card {
-        .analysis-content {
-          .metric-item {
-            text-align: center;
-            padding: 12px;
-            border: 1px solid #e4e7ed;
-            border-radius: 4px;
-            margin-bottom: 12px;
-            
-            .metric-label {
-              font-size: 12px;
-              color: #909399;
-              margin-bottom: 4px;
-            }
-            
-            .metric-value {
-              font-size: 16px;
-              font-weight: 600;
-              color: #303133;
-              
-              &.profit {
-                color: #f56c6c;
-              }
-              
-              &.loss {
-                color: #67c23a;
+
+      .right-section {
+        width: 25%; // 右侧占25%宽度
+
+        .filter-card {
+          height: 100%;
+
+          .card-header {
+            font-weight: 600;
+          }
+
+          .filter-section {
+            margin-bottom: 20px;
+
+            .filter-item {
+              margin-bottom: 16px;
+
+              .filter-label {
+                display: block;
+                font-size: 14px;
+                color: #606266;
+                margin-bottom: 8px;
+                font-weight: 500;
               }
             }
           }
-          
-          .inflection-points {
-            margin-top: 20px;
-            
-            .metric-label {
-              font-size: 14px;
-              font-weight: 600;
-              color: #303133;
-              margin-bottom: 12px;
-            }
-            
-            .inflection-list {
-              .inflection-item {
-                display: flex;
-                justify-content: space-between;
-                padding: 8px 12px;
-                background-color: #f5f7fa;
-                border-radius: 4px;
+
+          .contract-selection {
+            .contract-item {
+              margin-bottom: 16px;
+
+              .contract-label {
+                display: block;
+                font-size: 14px;
+                color: #606266;
                 margin-bottom: 8px;
-                font-size: 12px;
-                
-                .point-type {
-                  color: #409eff;
-                  font-weight: 600;
+                font-weight: 500;
+              }
+
+              .contract-option {
+                .contract-name {
+                  font-weight: 500;
+                  color: #303133;
+                  margin-bottom: 4px;
                 }
-                
-                .point-price,
-                .point-profit {
-                  color: #606266;
+
+                .contract-info {
+                  display: flex;
+                  justify-content: space-between;
+                  font-size: 12px;
+                  color: #909399;
                 }
               }
             }
+
+            .contract-params {
+              .param-row {
+                display: flex;
+                gap: 12px;
+                margin-bottom: 16px;
+
+                &:last-child {
+                  margin-bottom: 20px;
+                }
+
+                .param-item {
+                  flex: 1;
+
+                  &.full-width {
+                    flex: none;
+                    width: 100%;
+                  }
+
+                  .param-label {
+                    display: block;
+                    font-size: 14px;
+                    color: #606266;
+                    margin-bottom: 8px;
+                    font-weight: 500;
+                  }
+                }
+              }
+            }
+
+            .add-actions {
+              margin-top: 20px;
+            }
+          }
+        }
+      }
+    }
+
+    .lower-section {
+      height: 30%; // 下半部分占25%高度
+
+      .positions-card {
+        height: 100%;
+
+        .card-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          .header-left {
+            font-weight: 600;
+          }
+
+          .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+          }
+        }
+
+        .empty-state {
+          height: calc(100% - 60px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .positions-content {
+          height: calc(100% - 60px);
+
+          .positions-table {
+            height: 100%;
+            overflow: auto;
           }
         }
       }
@@ -847,26 +827,27 @@ onUnmounted(() => {
   }
 }
 
-// 响应式设计
-@media (max-width: 1200px) {
-  .option-combination {
-    .combination-container {
-      flex-direction: column;
-      height: auto;
-      
-      .left-panel {
-        width: 100%;
-        max-height: 600px;
-      }
-      
-      .right-panel {
-        .chart-card {
-          .chart-container {
-            min-height: 300px;
-          }
-        }
-      }
+// 深度选择器样式
+:deep(.el-table) {
+  .el-table__header-wrapper {
+    th {
+      background-color: #fafafa;
+      font-weight: 600;
     }
   }
 }
-</style> 
+
+// 右侧筛选区域特殊样式
+:deep(.filter-card .el-card__body) {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+// 表格高度限制
+:deep(.positions-table) {
+  .el-table__body-wrapper {
+    max-height: 150px;
+    overflow-y: auto;
+  }
+}
+</style>

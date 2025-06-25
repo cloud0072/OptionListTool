@@ -25,6 +25,13 @@ export default defineConfig({
     port: 3000,
     host: true,
   },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern-compiler' // 使用现代SASS编译器API
+      }
+    }
+  },
   build: {
     target: 'es2015',
     cssCodeSplit: true,

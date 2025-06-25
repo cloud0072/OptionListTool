@@ -16,6 +16,8 @@ export function calculateOpeningCost(position: OptionPosition): number {
   // 买入期权：支付权利金（成本为正）
   // 卖出期权：收取权利金（成本为负）
   const buySellCoefficient = quantity > 0 ? 1 : -1
+  // premium已经是万分之一元单位，quantity是手数
+  // 每手对应10000份标的，所以实际成本 = premium * quantity * 10000 / 10000 = premium * quantity
   const openingCost = premium * Math.abs(quantity) * buySellCoefficient
   
   return openingCost
@@ -29,9 +31,8 @@ export function calculateExpiryValue(
   underlyingPrice: number
 ): number {
   const { option, quantity } = position
-  const strikePrice = option.f161 / 1000 // 行权价
+  const strikePrice = option.f161 / 1000 // 行权价转换为元
   const isCall = isCallOption(option.f14)
-  const contractMultiplier = 10000 // 每份合约代表10000份标的物
   
   let intrinsicValue = 0
   
@@ -46,7 +47,9 @@ export function calculateExpiryValue(
   // 买入期权：获得内在价值
   // 卖出期权：支付内在价值
   const buySellCoefficient = quantity > 0 ? 1 : -1
-  const expiryValue = intrinsicValue * Math.abs(quantity) * buySellCoefficient * contractMultiplier
+  // intrinsicValue是元单位，需要转换为万分之一元单位与premium保持一致
+  // 每手10000份，所以总价值 = intrinsicValue * quantity * 10000，转为万分之一元单位
+  const expiryValue = intrinsicValue * Math.abs(quantity) * buySellCoefficient * 10000
   
   return expiryValue
 }
@@ -90,7 +93,7 @@ export function calculateCombinationProfitLossPoints(
 }
 
 /**
- * 寻找拐点（导数为0的点）
+ * 寻找拐点（损益曲线斜率变化的点）
  */
 export function findInflectionPoints(points: ProfitLossPoint[]): InflectionPoint[] {
   const inflectionPoints: InflectionPoint[] = []
@@ -98,42 +101,35 @@ export function findInflectionPoints(points: ProfitLossPoint[]): InflectionPoint
   if (points.length < 3) return inflectionPoints
   
   for (let i = 1; i < points.length - 1; i++) {
-    const prev = points[i - 1]
-    const current = points[i]
-    const next = points[i + 1]
+    const prevSlope = points[i].profit - points[i - 1].profit
+    const nextSlope = points[i + 1].profit - points[i].profit
     
-    // 计算左右两侧的斜率
-    const leftSlope = (current.profit - prev.profit) / (current.price - prev.price)
-    const rightSlope = (next.profit - current.profit) / (next.price - current.price)
-    
-    // 检查斜率变化（拐点）
-    const slopeChange = Math.abs(leftSlope - rightSlope)
-    
-    if (slopeChange > 0.01) { // 阈值可调整
-      let type: 'max' | 'min' | 'breakeven' = 'breakeven'
-      
-      // 判断拐点类型
-      if (leftSlope > 0 && rightSlope < 0) {
-        type = 'max' // 极大值点
-      } else if (leftSlope < 0 && rightSlope > 0) {
-        type = 'min' // 极小值点
-      } else if (Math.abs(current.profit) < 10) { // 接近0的点视为盈亏平衡点
-        type = 'breakeven'
-      }
-      
-      inflectionPoints.push({
-        price: current.price,
-        profit: current.profit,
-        type
-      })
-    }
+         // 如果斜率发生显著变化，认为是拐点
+     if (Math.abs(prevSlope - nextSlope) > 0.1) {
+       let type: 'max' | 'min' | 'breakeven' = 'breakeven'
+       
+       // 判断拐点类型
+       if (prevSlope > 0 && nextSlope < 0) {
+         type = 'max' // 极大值点
+       } else if (prevSlope < 0 && nextSlope > 0) {
+         type = 'min' // 极小值点
+       } else if (Math.abs(points[i].profit) < 10) {
+         type = 'breakeven' // 接近0的点视为盈亏平衡点
+       }
+       
+       inflectionPoints.push({
+         price: points[i].price,
+         profit: points[i].profit,
+         type
+       })
+     }
   }
   
   return inflectionPoints
 }
 
 /**
- * 寻找盈亏平衡点
+ * 寻找盈亏平衡点（损益为0的点）
  */
 export function findBreakevenPoints(points: ProfitLossPoint[]): number[] {
   const breakevenPoints: number[] = []
@@ -142,9 +138,9 @@ export function findBreakevenPoints(points: ProfitLossPoint[]): number[] {
     const current = points[i]
     const next = points[i + 1]
     
-    // 检查是否跨越0轴
-    if ((current.profit >= 0 && next.profit <= 0) || (current.profit <= 0 && next.profit >= 0)) {
-      // 线性插值找到精确的盈亏平衡点
+    // 如果当前点和下一点的损益符号不同，说明有盈亏平衡点
+    if (current.profit * next.profit < 0) {
+      // 线性插值计算精确的盈亏平衡点
       const ratio = Math.abs(current.profit) / (Math.abs(current.profit) + Math.abs(next.profit))
       const breakevenPrice = current.price + ratio * (next.price - current.price)
       breakevenPoints.push(breakevenPrice)
@@ -169,15 +165,15 @@ export function analyzeProfitLoss(positions: OptionPosition[]): ProfitLossAnalys
     }
   }
   
-  // 确定价格范围：扩大范围以填满整个图表
+  // 确定价格范围：只根据当前组合的行权价范围
   const strikePrices = positions.map(p => p.option.f161 / 1000)
   const minStrike = Math.min(...strikePrices)
   const maxStrike = Math.max(...strikePrices)
   
   const priceRange = {
-    min: minStrike - 0.5,
-    max: maxStrike + 0.5,
-    step: 0.01 // 调整步长以提高性能
+    min: Math.max(0, minStrike - 0.5), // 最小行权价-0.5，确保价格不为负
+    max: maxStrike + 0.5, // 最大行权价+0.5
+    step: 0.01
   }
   
   // 计算损益曲线
