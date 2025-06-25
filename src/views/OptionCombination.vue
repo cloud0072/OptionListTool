@@ -147,7 +147,7 @@
                   <el-icon>
                     <Plus/>
                   </el-icon>
-                  添加到组合
+                  添加
                 </el-button>
               </div>
             </div>
@@ -167,19 +167,19 @@
                 <el-icon>
                   <Delete/>
                 </el-icon>
-                清空组合
+                清空
               </el-button>
               <el-button type="success" size="default" :disabled="positions.length === 0" @click="saveCombination">
                 <el-icon>
                   <Star/>
                 </el-icon>
-                收藏组合
+                收藏
               </el-button>
               <el-button type="primary" size="default" @click="showImportDialog">
                 <el-icon>
                   <Download/>
                 </el-icon>
-                导入组合
+                导入
               </el-button>
             </div>
           </div>

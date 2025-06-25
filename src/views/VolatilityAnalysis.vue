@@ -241,23 +241,23 @@
               <span>预设组合 ({{ presetOptions.length }}个合约)</span>
             </div>
             <div class="header-right">
-              <el-button size="default" :disabled="presetOptions.length === 0" @click="handleSaveCombination">
+              <el-button size="default" :disabled="presetOptions.length === 0" @click="clearPresetOptions">
+                <el-icon>
+                  <Delete/>
+                </el-icon>
+                清空
+              </el-button>
+              <el-button type="success" size="default" :disabled="presetOptions.length === 0" @click="handleSaveCombination">
                 <el-icon>
                   <Star/>
                 </el-icon>
                 收藏
               </el-button>
-              <el-button size="default" @click="showSavedDialog = true">
+              <el-button type="primary" size="default" @click="showSavedDialog = true">
                 <el-icon>
                   <View/>
                 </el-icon>
                 导入
-              </el-button>
-              <el-button size="default" :disabled="presetOptions.length === 0" @click="clearPresetOptions">
-                <el-icon>
-                  <Delete/>
-                </el-icon>
-                清空组合
               </el-button>
             </div>
           </div>
