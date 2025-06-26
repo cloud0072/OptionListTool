@@ -695,30 +695,31 @@ const getPresetSummaries = (param: any) => {
   const sums: string[] = []
   columns.forEach((column: any, index: number) => {
     if (index === 0) {
+      // 序号列显示"合计"
       sums[index] = '合计'
       return
     }
-    if (index === 1 || index === 2 || index === 3 || index === 4 || index === 5 || index === 8 || index === 9) {
-      // 标的代码、期权类型、行权价、合约价格、买卖方向、隐含波动率、到期天数
+    if (index === 1 || index === 2 || index === 3 || index === 4 || index === 5 || index === 6 || index === 9 || index === 10) {
+      // 标的代码、期权类型、行权价、标的价格、合约价格、买卖方向、隐含波动率、到期天数
       sums[index] = '-'
       return
     }
-    if (index === 6) {
+    if (index === 7) {
       // 数量合计
       sums[index] = presetOptions.value.reduce((sum, opt) => sum + opt.quantity, 0).toString()
       return
     }
-    if (index === 7) {
+    if (index === 8) {
       // 合约价值合计
       sums[index] = formatCurrency(combinationSummary.value.totalValue)
       return
     }
-    if (index === 10) {
+    if (index === 11) {
       // Delta合计
       sums[index] = formatNumber(combinationSummary.value.totalDelta, 4)
       return
     }
-    if (index === 11) {
+    if (index === 12) {
       // Gamma合计
       sums[index] = formatNumber(combinationSummary.value.totalGamma, 4)
       return
