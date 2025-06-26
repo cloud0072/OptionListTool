@@ -190,10 +190,21 @@
 
           <div v-else class="positions-content">
             <!-- 组合列表 -->
-            <el-table :data="positions" class="positions-table" show-summary :summary-method="getSummaries">
-              <el-table-column type="index" label="序号" width="60" align="center"/>
-              <el-table-column prop="option.f14" label="合约名称" min-width="120" show-overflow-tooltip/>
-              <el-table-column label="行权价格" width="90" align="right">
+            <el-table :data="positions" class="positions-table" size="default" show-summary :summary-method="getSummaries">
+              <el-table-column type="index" label="序号" width="70" align="center"/>
+              <el-table-column label="标的代码" width="90" align="center">
+                <template #default="{ row }">
+                  <el-text>{{ row.option.f331 }}</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="期权类型" width="90" align="center">
+                <template #default="{ row }">
+                  <el-tag :type="isCallOption(row.option.f14) ? 'primary' : 'success'" size="small">
+                    {{ isCallOption(row.option.f14) ? '认购' : '认沽' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="行权价" width="90" align="right">
                 <template #default="{ row }">
                   <el-text>{{ formatNumber(row.option.f161 / 1000, 3) }}</el-text>
                 </template>
@@ -203,46 +214,51 @@
                   <el-text>{{ formatNumber(row.premium, 0) }}</el-text>
                 </template>
               </el-table-column>
-              <el-table-column label="买卖方向" width="80" align="center">
+              <el-table-column label="买卖方向" width="90" align="center">
                 <template #default="{ row }">
                   <el-tag :type="row.quantity > 0 ? 'success' : 'danger'" size="small">
                     {{ row.quantity > 0 ? '买入' : '卖出' }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="数量" width="60" align="center">
+              <el-table-column label="数量" width="70" align="center">
                 <template #default="{ row }">
                   <el-text>{{ Math.abs(row.quantity) }}</el-text>
                 </template>
               </el-table-column>
-              <el-table-column label="合约价值" width="90" align="right">
+              <el-table-column label="合约价值" width="120" align="right">
                 <template #default="{ row }">
                   <el-text :type="getContractValueType(row)">
                     {{ formatContractValue(calculateContractValue(row)) }}
                   </el-text>
                 </template>
               </el-table-column>
-              <el-table-column label="到期天数" width="80" align="center">
+              <el-table-column label="到期天数" width="90" align="center">
                 <template #default="{ row }">
-                  <el-text>{{ calculateDaysToExpiry(row.option.f301) }}</el-text>
+                  <el-text>{{ calculateDaysToExpiry(row.option.f301) }}天</el-text>
                 </template>
               </el-table-column>
-              <el-table-column label="时间价值" width="80" align="right">
+              <el-table-column label="时间价值" width="90" align="right">
                 <template #default="{ row }">
                   <el-text>{{ formatNumber(row.option.f298, 0) }}</el-text>
                 </template>
               </el-table-column>
-              <el-table-column label="Delta" width="80" align="right">
+              <el-table-column label="隐含波动率" width="110" align="right">
+                <template #default="{ row }">
+                  <el-text>{{ formatNumber(row.option.f249 / 100, 2) }}%</el-text>
+                </template>
+              </el-table-column>
+              <el-table-column label="Delta" width="90" align="right">
                 <template #default="{ row }">
                   <el-text>{{ formatNumber(row.option.f325 / 10000, 4) }}</el-text>
                 </template>
               </el-table-column>
-              <el-table-column label="Gamma" width="80" align="right">
+              <el-table-column label="Gamma" width="90" align="right">
                 <template #default="{ row }">
                   <el-text>{{ formatNumber(row.option.f326 / 10000, 4) }}</el-text>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="80" align="center" fixed="right">
+              <el-table-column label="操作" width="90" align="center" fixed="right">
                 <template #default="{ row, $index }">
                   <el-button type="danger" size="small" text @click="removePosition($index)">
                     删除
@@ -412,6 +428,13 @@ const totalDelta = computed(() => {
   }, 0)
 })
 
+const totalGamma = computed(() => {
+  return positions.value.reduce((sum, pos) => {
+    const gamma = pos.option.f326 / 10000 // 转换为小数
+    return sum + gamma * pos.quantity // Gamma需要乘以数量
+  }, 0)
+})
+
 
 // 监听选中合约变化，自动设置权利金
 watch(selectedContract, (newContract) => {
@@ -563,42 +586,63 @@ const getSummaries = (param: any) => {
       return
     }
     if (index === 1) {
+      // 标的代码
       sums[index] = '-'
       return
     }
     if (index === 2) {
+      // 期权类型
       sums[index] = '-'
       return
     }
     if (index === 3) {
+      // 行权价
       sums[index] = '-'
       return
     }
     if (index === 4) {
+      // 合约价格
       sums[index] = '-'
       return
     }
     if (index === 5) {
+      // 买卖方向
+      sums[index] = '-'
+      return
+    }
+    if (index === 6) {
       // 数量合计
       sums[index] = totalQuantity.value.toString()
       return
     }
-    if (index === 6) {
+    if (index === 7) {
       // 合约价值合计
       sums[index] = formatContractValue(totalContractValue.value)
       return
     }
-    if (index === 7) {
-      sums[index] = '-'
-      return
-    }
     if (index === 8) {
+      // 到期天数
       sums[index] = '-'
       return
     }
     if (index === 9) {
+      // 时间价值
+      sums[index] = '-'
+      return
+    }
+    if (index === 10) {
+      // 隐含波动率
+      sums[index] = '-'
+      return
+    }
+    if (index === 11) {
       // Delta合计
       sums[index] = formatNumber(totalDelta.value, 4)
+      return
+    }
+    if (index === 12) {
+      // Gamma合计
+      sums[index] = formatNumber(totalGamma.value, 4)
       return
     }
     sums[index] = '-'
@@ -1004,13 +1048,12 @@ onUnmounted(() => {
         }
 
         .positions-content {
-          display: flex;
-          height: 100%;
+          flex: 1;
+          padding: 8px;
           overflow: hidden;
 
           .positions-table {
             height: 100%;
-            width: 100%;
             overflow: auto;
           }
         }
@@ -1029,7 +1072,7 @@ onUnmounted(() => {
   }
 }
 
-// 表格高度限制
+// 表格样式优化
 :deep(.positions-table) {
   .el-table__body-wrapper {
     overflow-y: auto;

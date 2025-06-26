@@ -29,7 +29,10 @@ export async function fetchOptionData(page: number = 1, pageSize: number = 100):
       },
       timeout: 10000,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        'Accept': 'application/json, text/plain, */*',
+        'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache'
       }
     });
 
@@ -71,7 +74,6 @@ export async function fetchAllOptionData(): Promise<OptionData[]> {
         allData.push(...data);
       });
     }
-    console.log('allData', allData);
 
     return allData;
   } catch (error) {
