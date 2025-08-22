@@ -11,7 +11,7 @@ export function isCallOption(name: string): boolean {
  * 计算开仓成本
  */
 export function calculateOpeningCost(position: OptionPosition): number {
-  const { option, quantity, premium } = position;
+  const { quantity, premium } = position;
   
   // 买入期权：支付权利金（成本为正）
   // 卖出期权：收取权利金（成本为负）
@@ -165,7 +165,8 @@ export function analyzeProfitLoss(positions: OptionPosition[]): ProfitLossAnalys
       inflectionPoints: [],
       maxProfit: 0,
       maxLoss: 0,
-      breakevenPoints: []
+      breakevenPoints: [],
+      priceRange: { min: 0, max: 0, step: 0.01 }
     };
   }
   
