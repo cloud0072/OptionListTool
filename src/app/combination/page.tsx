@@ -45,13 +45,13 @@ import { useAppSelector } from '@/store/hooks';
 import { OptionData, OptionPosition } from '@/types/option';
 import { analyzeProfitLoss, isCallOption } from '@/utils/optionCombination';
 import { formatNumber, formatPercent } from '@/utils/formatters';
-import { 
-  saveCombination, 
-  getSavedCombinations, 
+import {
+  saveCombination,
+  getSavedCombinations,
   getSavedCombinationById,
   deleteSavedCombination,
   SavedCombination,
-  isLocalStorageSupported 
+  isLocalStorageSupported
 } from '@/utils/localStorage';
 
 // 禁用静态生成，解决SSR问题
@@ -73,7 +73,7 @@ const EChartsComponent: React.FC<EChartsComponentProps> = ({ option, style }) =>
       if (!chartInstanceRef.current) {
         chartInstanceRef.current = echarts.init(chartRef.current);
       }
-      
+
       // 设置配置
       chartInstanceRef.current.setOption(option, true);
     }
@@ -105,23 +105,23 @@ const EChartsComponent: React.FC<EChartsComponentProps> = ({ option, style }) =>
 // 计算到期天数
 const calculateDaysToExpiry = (expiryDate: string | number): number => {
   if (!expiryDate) return 0;
-  
+
   // 将数字或字符串转换为字符串
   const dateStr = expiryDate.toString();
-  
+
   // 确保日期字符串长度为8位 (YYYYMMDD)
   if (dateStr.length !== 8) return 0;
-  
+
   try {
     const expiry = new Date(
       parseInt(dateStr.substring(0, 4)),
       parseInt(dateStr.substring(4, 6)) - 1,
       parseInt(dateStr.substring(6, 8))
     );
-    
+
     // 检查日期是否有效
     if (isNaN(expiry.getTime())) return 0;
-    
+
     const today = new Date();
     const diffTime = expiry.getTime() - today.getTime();
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -133,17 +133,17 @@ const calculateDaysToExpiry = (expiryDate: string | number): number => {
 
 export default function CombinationPage() {
   const { data: optionData } = useAppSelector(state => state.optionData);
-  
+
   // 当前组合持仓
   const [positions, setPositions] = useState<OptionPosition[]>([]);
-  
+
   // 筛选条件
   const [filters, setFilters] = useState({
     underlying: '',
     optionType: 'all', // all, call, put
     expiryMonth: '',
   });
-  
+
   // 添加持仓的表单
   const [addForm, setAddForm] = useState({
     selectedOption: '',
@@ -159,25 +159,25 @@ export default function CombinationPage() {
   // 筛选后的期权数据
   const filteredOptions = useMemo(() => {
     let filtered = [...optionData];
-    
+
     if (filters.underlying) {
       filtered = filtered.filter(option => option.f331 === filters.underlying);
     }
-    
+
     if (filters.optionType !== 'all') {
       filtered = filtered.filter(option => {
         const isCall = isCallOption(option.f14);
         return filters.optionType === 'call' ? isCall : !isCall;
       });
     }
-    
+
     if (filters.expiryMonth) {
       filtered = filtered.filter(option => {
         const expiryMonth = option.f301 ? option.f301.toString().substring(0, 6) : '';
         return expiryMonth === filters.expiryMonth;
       });
     }
-    
+
     return filtered.slice(0, 50); // 限制显示数量
   }, [optionData, filters]);
 
@@ -215,7 +215,7 @@ export default function CombinationPage() {
   // ECharts配置
   const chartOption = useMemo(() => {
     const { points, inflectionPoints, maxProfit, maxLoss, priceRange } = profitLossAnalysis;
-    
+
     if (points.length === 0) {
       return {
         title: {
@@ -235,7 +235,7 @@ export default function CombinationPage() {
 
     // 损益曲线数据
     const lineData = points.map(p => [p.price, p.profit]);
-    
+
     // 导数为零的点的竖虚线标记
     const inflectionLines = inflectionPoints.map(point => ({
       xAxis: point.price,
@@ -288,13 +288,13 @@ export default function CombinationPage() {
         nameGap: 40,
         min: priceRange?.min,
         max: priceRange?.max,
-        axisLine: { 
+        axisLine: {
           show: true,
           lineStyle: {
             color: '#666'
           }
         },
-        axisTick: { 
+        axisTick: {
           show: true,
           lineStyle: {
             color: '#666'
@@ -317,13 +317,13 @@ export default function CombinationPage() {
         name: '损益(元)',
         nameLocation: 'middle',
         nameGap: 40,
-        axisLine: { 
+        axisLine: {
           show: true,
           lineStyle: {
             color: '#666'
           }
         },
-        axisTick: { 
+        axisTick: {
           show: true,
           lineStyle: {
             color: '#666'
@@ -410,20 +410,20 @@ export default function CombinationPage() {
       toast.error('请选择期权合约');
       return;
     }
-    
+
     const option = filteredOptions.find(o => o.f12 === addForm.selectedOption);
     if (!option) {
       toast.error('未找到选中的期权合约');
       return;
     }
-    
+
     const newPosition: OptionPosition = {
       id: `${option.f12}_${Date.now()}`,
       option,
       quantity: addForm.direction === 'buy' ? Math.abs(addForm.quantity) : -Math.abs(addForm.quantity),
       premium: addForm.premium || option.f2 // 使用输入的权利金或当前价格
     };
-    
+
     setPositions(prev => [...prev, newPosition]);
     setAddForm({ selectedOption: '', quantity: 1, premium: 0, direction: 'buy' });
     toast.success('已添加到组合');
@@ -501,7 +501,7 @@ export default function CombinationPage() {
     if (missingContracts.length > 0) {
       toast.error(`以下合约在当前数据中未找到：${missingContracts.join(', ')}`);
     }
-    
+
     if (newPositions.length > 0) {
       toast.success(`已恢复组合"${savedCombo.name}"，共${newPositions.length}个合约`);
     } else {
@@ -540,7 +540,7 @@ export default function CombinationPage() {
   }
 
   return (
-    <Container maxWidth={false} sx={{ py: 2, height: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column' }}>
+    <Container maxWidth={false} sx={{ py: 3, height: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column' }}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, height: '100%', minHeight: 0 }}>
         {/* 顶部区域：损益图表和合约操作区 */}
         <Box sx={{ display: 'flex', gap: 2, height: '60%', minHeight: '400px' }}>
@@ -551,10 +551,10 @@ export default function CombinationPage() {
               <Typography variant="h5" component="h1" fontWeight={600}>
                 合约组合分析
               </Typography>
-              <Chip 
-                label={`可用数据: ${optionData.length} 条`} 
-                color="success" 
-                size="small" 
+              <Chip
+                label={`可用数据: ${optionData.length} 条`}
+                color="success"
+                size="small"
                 variant="outlined"
               />
             </Box>
@@ -571,11 +571,11 @@ export default function CombinationPage() {
             <Typography variant="h6" gutterBottom sx={{ mb: 1.5, fontSize: '1.1rem' }}>
               合约筛选与添加
             </Typography>
-            
+
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minHeight: 0 }}>
               {/* 筛选条件区域 - PC优化布局 */}
-              <Box sx={{ 
-                display: 'grid', 
+              <Box sx={{
+                display: 'grid',
                 gap: 1.5,
                 '& .MuiFormControl-root': { minWidth: 0 }
               }}>
@@ -625,7 +625,7 @@ export default function CombinationPage() {
                       </MenuItem>
                     </Select>
                   </FormControl>
-                  
+
                   <FormControl size="small">
                     <InputLabel>到期月份</InputLabel>
                     <Select
@@ -643,10 +643,10 @@ export default function CombinationPage() {
               </Box>
 
               {/* 分隔线 */}
-              <Box sx={{ 
-                height: '1px', 
-                backgroundColor: 'divider', 
-                my: 1 
+              <Box sx={{
+                height: '1px',
+                backgroundColor: 'divider',
+                my: 1
               }} />
 
               {/* 添加合约区域 - PC优化布局 */}
@@ -686,7 +686,7 @@ export default function CombinationPage() {
                     ))}
                   </Select>
                 </FormControl>
-                
+
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 80px 1fr', gap: 1.5, alignItems: 'end' }}>
                   <FormControl size="small">
                     <InputLabel>买入/卖出</InputLabel>
@@ -707,7 +707,7 @@ export default function CombinationPage() {
                       </MenuItem>
                     </Select>
                   </FormControl>
-                  
+
                   <TextField
                     size="small"
                     label="数量"
@@ -716,7 +716,7 @@ export default function CombinationPage() {
                     onChange={(e) => setAddForm(prev => ({ ...prev, quantity: parseInt(e.target.value) || 1 }))}
                     inputProps={{ min: 1, max: 999 }}
                   />
-                  
+
                   <TextField
                     size="small"
                     label="自定义权利金"
@@ -726,7 +726,7 @@ export default function CombinationPage() {
                     placeholder="留空使用当前价"
                   />
                 </Box>
-                
+
                 <Button
                   fullWidth
                   variant="contained"
@@ -734,7 +734,7 @@ export default function CombinationPage() {
                   startIcon={<AddIcon />}
                   onClick={handleAddPosition}
                   disabled={!addForm.selectedOption}
-                  sx={{ 
+                  sx={{
                     mt: 1,
                     py: 1,
                     fontWeight: 'bold'
@@ -748,11 +748,11 @@ export default function CombinationPage() {
         </Box>
 
         {/* 底部区域：当前组合列表 (横穿整个底部) */}
-        <Paper elevation={2} sx={{ 
-          flex: 1, 
-          p: 2, 
-          display: 'flex', 
-          flexDirection: 'column', 
+        <Paper elevation={2} sx={{
+          flex: 1,
+          p: 2,
+          display: 'flex',
+          flexDirection: 'column',
           minHeight: '300px',
           maxHeight: '40%',
           overflow: 'hidden'
@@ -794,12 +794,12 @@ export default function CombinationPage() {
               )}
             </Box>
           </Box>
-          
+
           {positions.length === 0 ? (
-            <Box sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
+            <Box sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               flex: 1,
               minHeight: '200px'
             }}>
@@ -860,9 +860,9 @@ export default function CombinationPage() {
                           {formatNumber(position.premium, 4)}
                         </TableCell>
                         <TableCell align="right">
-                          <Typography 
-                            variant="body2" 
-                            sx={{ 
+                          <Typography
+                            variant="body2"
+                            sx={{
                               fontWeight: 'bold',
                               color: (position.premium * position.quantity) >= 0 ? '#4caf50' : '#f44336'
                             }}
@@ -900,7 +900,7 @@ export default function CombinationPage() {
                         <TableCell align="right">-</TableCell>
                         <TableCell align="right">-</TableCell>
                         <TableCell align="right">-</TableCell>
-                        <TableCell align="right" sx={{ 
+                        <TableCell align="right" sx={{
                           fontWeight: 'bold',
                           color: combinationSummary.totalContractValue >= 0 ? '#4caf50' : '#f44336'
                         }}>
@@ -928,8 +928,8 @@ export default function CombinationPage() {
       </Box>
 
       {/* 收藏组合对话框 */}
-      <Dialog 
-        open={showSavedDialog} 
+      <Dialog
+        open={showSavedDialog}
         onClose={() => setShowSavedDialog(false)}
         maxWidth="md"
         fullWidth

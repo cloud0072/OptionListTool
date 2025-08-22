@@ -42,13 +42,13 @@ export const dynamic = 'force-dynamic';
 export default function ListPage() {
   const dispatch = useAppDispatch();
   const { data: optionData, loading, error, lastUpdateTime } = useAppSelector(state => state.optionData);
-  
+
   // 排序状态
   const [sortConfig, setSortConfig] = useState<SortConfig>({
     key: 'f12',
     direction: 'asc'
   });
-  
+
   // 过滤条件
   const [filters, setFilters] = useState<FilterOptions>({
     optionType: 'all',
@@ -105,14 +105,14 @@ export default function ListPage() {
 
     // 标的代码过滤
     if (filters.underlying) {
-      filtered = filtered.filter(item => 
+      filtered = filtered.filter(item =>
         item.f331 === filters.underlying
       );
     }
 
     // 到期月份过滤
     if (filters.expiryMonth) {
-      filtered = filtered.filter(item => 
+      filtered = filtered.filter(item =>
         extractExpiryMonth(item.f301 + '') === filters.expiryMonth
       );
     }
@@ -130,14 +130,14 @@ export default function ListPage() {
       filtered.sort((a, b) => {
         const aValue = a[sortConfig.key!];
         const bValue = b[sortConfig.key!];
-        
+
         if (typeof aValue === 'number' && typeof bValue === 'number') {
           return sortConfig.direction === 'asc' ? aValue - bValue : bValue - aValue;
         }
-        
+
         const aStr = String(aValue).toLowerCase();
         const bStr = String(bValue).toLowerCase();
-        
+
         if (sortConfig.direction === 'asc') {
           return aStr.localeCompare(bStr);
         } else {
@@ -208,7 +208,7 @@ export default function ListPage() {
   ];
 
   return (
-    <Container maxWidth={false} sx={{ py: 3, height: 'calc(100vh - 64px)' }}>
+    <Container maxWidth={false} sx={{ p: 3, height: 'calc(100vh - 64px)' }}>
       {/* 头部信息和操作区域 */}
       <Paper elevation={1} sx={{ p: 2, mb: 2 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -216,10 +216,10 @@ export default function ListPage() {
             <Typography variant="h6" component="h1">
               期权数据表格
             </Typography>
-            <Chip 
-              label={`共 ${processedData.length} 条数据`} 
-              size="small" 
-              color="primary" 
+            <Chip
+              label={`共 ${processedData.length} 条数据`}
+              size="small"
+              color="primary"
               variant="outlined"
             />
             {lastUpdateTime && (
@@ -240,14 +240,14 @@ export default function ListPage() {
 
         {/* 过滤器区域 - 调整宽度 */}
         <Box sx={{ bgcolor: 'grey.50', p: 2, borderRadius: 1 }}>
-          <Box sx={{ 
-            display: 'grid', 
-            gridTemplateColumns: { 
-              xs: '1fr', 
-              sm: 'repeat(2, 1fr)', 
-              md: 'repeat(5, 1fr)' 
-            }, 
-            gap: 3 
+          <Box sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, 1fr)',
+              md: 'repeat(5, 1fr)'
+            },
+            gap: 3
           }}>
             <FormControl fullWidth size="small">
               <InputLabel>期权类型</InputLabel>
@@ -341,7 +341,7 @@ export default function ListPage() {
                     <TableCell
                       key={column.key}
                       align={column.align}
-                      sx={{ 
+                      sx={{
                         width: column.width,
                         minWidth: column.width,
                         fontWeight: 600,
@@ -364,14 +364,14 @@ export default function ListPage() {
               </TableHead>
               <TableBody>
                 {processedData.map((option, index) => (
-                  <TableRow 
-                    key={option.f12} 
+                  <TableRow
+                    key={option.f12}
                     hover
-                    sx={{ 
+                    sx={{
                       '&:nth-of-type(odd)': { bgcolor: 'action.hover' },
-                      '&:hover': { 
+                      '&:hover': {
                         bgcolor: 'grey.100',
-                        '& .MuiTableCell-root': { 
+                        '& .MuiTableCell-root': {
                           color: 'text.primary'
                         }
                       }
